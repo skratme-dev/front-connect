@@ -1,0 +1,11 @@
+/* [SOLO DEMO] Distintivo y panel del modo demostración. No se despliega. */
+.demo-dock { position: fixed; left: 16px; bottom: 16px; z-index: 150; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
+@media (max-width: 1023px) { .demo-dock { bottom: calc(var(--bottom-tabs-h, 64px) + 12px); left: 8px; } }
+@media (min-width: 641px) and (max-width: 1023px) { .is-inbox .demo-dock { left: auto; right: 16px; top: 72px; bottom: auto; flex-direction: column; align-items: flex-end; } }
+.demo-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--radius-full); background: #4c1d95; color: #fff; font: 600 12px/16px var(--font-body); box-shadow: var(--shadow-md); }
+.demo-panel { width: 300px; max-width: calc(100vw - 32px); background: var(--color-surface-lowest); border: 2px solid #4c1d95; border-radius: var(--radius-md); box-shadow: var(--shadow-lg); padding: 16px; display: flex; flex-direction: column; gap: 10px; max-height: 70vh; overflow: auto; }
+.demo-panel .field + .field { margin-top: 0; }
+.is-demo .app-topbar { box-shadow: inset 0 3px 0 #7c3aed; }
+@media (min-width: 1024px) { body:has(.demo-dock) .sidebar { padding-bottom: 60px; } }
+@media (max-width: 640px) { .demo-badge { padding: 8px; } .demo-badge > span:not(.material-symbols-outlined) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 640px) { .demo-dock { left: auto; right: 6px; bottom: 45%; align-items: flex-end; } .demo-badge { opacity: .85; } .ed-body .demo-dock { bottom: 45%; } }

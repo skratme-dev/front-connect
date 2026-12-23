@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Vista previa · skrat.me Connect</title>
+<link rel="stylesheet" href="../css/widget-preview.css">
+</head>
+<body>
+<div class="ghost" aria-hidden="true"><i class="bar"></i><i class="hero"></i><i class="t"></i><i class="t s"></i><i class="t"></i></div>
+<script src="../widget.js"></script>
+<script src="../js/pages/widget-preview.js"></script>
+</body>
+</html>

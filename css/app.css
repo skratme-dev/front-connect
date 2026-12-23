@@ -1,0 +1,143 @@
+/* =========================================================
+   skrat.me — Shell de la aplicación privada (sidebar, topbar, dashboard)
+   ========================================================= */
+
+.app-shell { min-height: 100vh; display: flex; }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  width: var(--sidebar-w); flex-shrink: 0;
+  background: var(--color-surface-lowest);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 16px;
+  position: sticky; top: 0; height: 100vh;
+}
+@media (max-width: 1023px) { .sidebar { display: none; } }
+
+.sidebar-top { display: flex; flex-direction: column; gap: 24px; }
+.sidebar-brand { display: flex; align-items: center; gap: 8px; padding: 4px 8px; }
+.sidebar-brand .logo-mark { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.sidebar-brand .logo-mark img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.sidebar-brand .logo-wordmark { height: 18px; width: auto; display: block; }
+
+.sidebar-nav { display: flex; flex-direction: column; gap: 4px; }
+.sidebar-nav a {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: var(--radius);
+  color: var(--color-on-surface-variant);
+  font: 500 14px/20px var(--font-body);
+  transition: background var(--t-state), color var(--t-state);
+}
+.sidebar-nav a:hover { background: var(--color-surface-low); color: var(--color-on-surface); }
+.sidebar-nav a.active { background: var(--color-surface-variant); color: var(--color-primary); }
+
+.sidebar-bottom { display: flex; flex-direction: column; gap: 12px; padding-top: 16px; border-top: 1px solid var(--border-soft); }
+.usage-card { background: var(--color-surface-low); border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.usage-card-top { display: flex; justify-content: space-between; font: 500 12px/16px var(--font-body); }
+.usage-track { width: 100%; height: 6px; border-radius: var(--radius-full); background: var(--color-surface-high); overflow: hidden; }
+.usage-fill { height: 100%; border-radius: var(--radius-full); background: var(--color-primary); }
+
+.sidebar-help { display: flex; align-items: center; gap: 10px; padding: 6px 12px; color: var(--color-on-surface-variant); font: 500 12px/16px var(--font-body); }
+.sidebar-help:hover { color: var(--color-on-surface); }
+.sidebar-user { display: flex; align-items: center; gap: 10px; padding: 6px 8px; }
+.sidebar-user-name { font: 500 12px/16px var(--font-body); color: var(--color-on-surface); }
+.sidebar-user-email { font: 500 12px/16px var(--font-body); color: var(--color-on-surface-variant); }
+
+/* ---------- Columna principal ---------- */
+.app-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+.app-topbar {
+  position: sticky; top: 0; z-index: 20;
+  height: var(--header-h);
+  background: var(--color-surface-lowest);
+  border-bottom: 1px solid var(--border);
+  padding: 0 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+@media (min-width: 768px) { .app-topbar { padding: 0 32px; } }
+@media (max-width: 420px) {
+  .app-topbar .btn-sm span:last-child { display: none; }
+  .app-topbar .btn-sm { padding: 6px 10px; }
+}
+
+.drawer-btn { display: none; }
+@media (max-width: 1023px) { .drawer-btn { display: inline-flex; } }
+
+.mobile-drawer {
+  background: var(--color-surface-lowest); border-bottom: 1px solid var(--border);
+  padding: 12px 16px; display: flex; flex-direction: column; gap: 4px;
+}
+@media (min-width: 1024px) { .mobile-drawer { display: none !important; } }
+.mobile-drawer a { padding: 10px 12px; border-radius: var(--radius); font: 500 14px/20px var(--font-body); color: var(--color-on-surface-variant); }
+.mobile-drawer a.active { background: var(--color-surface-variant); color: var(--color-primary); }
+
+.app-content { flex: 1; padding: 16px; max-width: 1280px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+@media (min-width: 768px) { .app-content { padding: 32px; } }
+
+/* ---------- KPIs ---------- */
+.kpi-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; }
+@media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (min-width: 1280px) { .kpi-grid { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+.kpi-card { display: flex; flex-direction: column; gap: 8px; padding: 20px; }
+.kpi-value-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.kpi-delta { font: 500 12px/16px var(--font-body); color: var(--color-primary); background: var(--color-surface-variant); padding: 2px 8px; border-radius: var(--radius-full); }
+.kpi-delta.down { color: var(--color-error); background: var(--color-error-container); }
+
+/* ---------- Secciones de analítica ---------- */
+.analytics-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 24px; }
+@media (min-width: 1024px) { .analytics-grid { grid-template-columns: 2fr minmax(0,1fr); } }
+.analytics-grid-even { display: grid; grid-template-columns: minmax(0,1fr); gap: 24px; }
+@media (min-width: 1024px) { .analytics-grid-even { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+.three-col { display: grid; grid-template-columns: minmax(0,1fr); gap: 24px; }
+@media (min-width: 768px) { .three-col { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+
+.chart-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.chart-axis-labels { display: flex; justify-content: space-between; font: 500 12px/16px var(--font-body); color: var(--color-on-surface-variant); padding-top: 4px; }
+
+/* ---------- Lista de enlaces ---------- */
+.link-row-list { display: flex; flex-direction: column; gap: 12px; }
+.link-item {
+  background: var(--color-surface-lowest); border: 1px solid var(--border);
+  border-radius: var(--radius-md); padding: 18px;
+  display: flex; flex-direction: column; gap: 14px; justify-content: space-between;
+  transition: border-color var(--t-state);
+}
+.link-item:hover { border-color: rgba(0, 93, 66, 0.4); }
+.link-item.is-inactive:hover { border-color: var(--color-outline); }
+@media (min-width: 768px) { .link-item { flex-direction: row; align-items: center; } }
+
+.link-item-main { display: flex; align-items: flex-start; gap: 14px; min-width: 0; flex: 1; }
+@media (min-width: 768px) { .link-item-main { align-items: center; } }
+.link-thumb { width: 54px; height: 54px; flex-shrink: 0; background: var(--color-surface-low); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 6px; }
+.link-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.link-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.link-title-row a { font: 600 16px/24px var(--font-body); color: var(--color-on-surface); }
+.link-title-row a:hover { color: var(--color-primary); }
+
+.link-item-aside {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  padding-top: 12px; border-top: 1px solid var(--border-soft); flex-shrink: 0;
+}
+@media (min-width: 768px) { .link-item-aside { padding-top: 0; border-top: none; } }
+.link-stat { text-align: left; }
+@media (min-width: 768px) { .link-stat { text-align: right; } }
+.link-actions { display: flex; align-items: center; gap: 2px; }
+.icon-action {
+  width: 36px; height: 36px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--color-on-surface-variant);
+}
+.icon-action:hover { background: var(--color-surface-low); color: var(--color-on-surface); }
+.icon-action.danger:hover { color: var(--color-error); }
+.icon-action:disabled { opacity: .4; cursor: not-allowed; }
+.icon-action:disabled:hover { background: none; color: var(--color-on-surface-variant); }
+.sparkline { width: 64px; height: 24px; color: var(--color-primary); flex-shrink: 0; }
+
+/* ---------- Mapa de calor ---------- */
+.heatmap-grid { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 6px; text-align: center; }
+.heatmap-grid .heat-label { font: 500 12px/16px var(--font-body); color: var(--color-on-surface-variant); }
+.heat-cell { height: 24px; border-radius: 4px; background: var(--color-surface-high); }
+
+/* ---------- Mi cuenta ---------- */
+.danger-zone { border-color: rgba(186, 26, 26, 0.3) !important; }

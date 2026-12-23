@@ -1,0 +1,2 @@
+/* Estilos agresivos a propósito: comprueban que el chat está aislado. */
+* { letter-spacing: .02em; } button { background: hotpink; border-radius: 0; text-transform: uppercase; } body { margin: 0; font-family: Georgia, serif; background: #FBF6EC; color: #3B2A1A; } header { padding: 90px 24px; text-align: center; background: #7A3B1D; color: #fff; } main { max-width: 640px; margin: 0 auto; padding: 32px 24px; } .demo-note { margin: 0; padding: 12px 20px; background: #EDE9FE; color: #3B0F8C; font: 14px/20px system-ui, sans-serif; }

@@ -1,0 +1,18 @@
+{
+  "name": "skrat-connect",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "skrat.me Connect (centro de comunicaciones con clientes). HTML/CSS/JS vanilla con ES Modules, sin frameworks. Node solo para desarrollo y comprobaciones.",
+  "scripts": {
+    "dev": "node server.cjs",
+    "check": "node scripts/check-public.mjs",
+    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "openapi": "node scripts/build-openapi.mjs",
+    "build": "node scripts/minify-build.mjs"
+  },
+  "devDependencies": {
+    "clean-css": "^5.3.3",
+    "terser": "^5.51.4"
+  }
+}

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es" data-i18n-title="public.home.title">
+<head>
+<meta charset="UTF-8">
+<script>(function(){try{var l=localStorage.getItem('skrat_lang');if(!l){var n=(navigator.language||'').slice(0,2).toLowerCase();if(['en','bg'].indexOf(n)!==-1)l=n;}if(l&&l!=='es')document.documentElement.style.visibility='hidden';}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>skrat.me Connect: todas tus conversaciones en un sitio</title>
+<meta name="description" content="Atiende el chat de tu web y WhatsApp desde una sola bandeja, con un asistente que responde con tu información." data-i18n-attr="content:public.home.metaDescription">
+<link rel="icon" href="favicon/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="favicon/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="favicon/favicon-180.png">
+<link rel="manifest" href="favicon/site.webmanifest">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/public.css">
+<link rel="stylesheet" href="css/landing.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main" data-i18n="public.nav.skip">Saltar al contenido</a>
+<header class="public-header">
+  <div class="container public-header-inner">
+    <a href="./" class="brand" data-i18n-attr="aria-label:public.nav.home" aria-label="skrat.me Connect, inicio">
+      <div class="logo-mark"><img src="img/brand/mark.png" alt=""></div>
+      <img src="img/brand/wordmark.png" alt="skrat.me" class="logo-wordmark">
+      <span class="brand-product" data-i18n="public.nav.product">Connect</span>
+    </a>
+    <nav class="public-nav" data-i18n-attr="aria-label:public.nav.mainAriaLabel" aria-label="Navegación principal">
+      <a href="#funcionalidades" data-i18n="public.nav.features">Funcionalidades</a>
+      <a href="pricing" data-i18n="public.nav.pricing">Precios</a>
+      <a href="#como-funciona" data-i18n="public.nav.howItWorks">Cómo funciona</a>
+      <a href="#faq" data-i18n="public.nav.faq">Preguntas frecuentes</a>
+    </nav>
+    <div class="flex items-center gap-2 public-header-actions">
+      <a href="https://account.skrat.me/login" data-account-link="login" class="btn btn-ghost" data-i18n="public.nav.login">Iniciar sesión</a>
+      <a href="https://account.skrat.me/register" data-account-link="register" class="btn btn-primary" data-i18n="public.nav.signupFree">Crear cuenta</a>
+      <button type="button" id="mobile-menu-btn" class="btn btn-icon mobile-menu-btn" data-i18n-attr="aria-label:public.nav.openMenu" aria-label="Abrir menú" aria-controls="mobile-menu" aria-expanded="false">
+        <span class="material-symbols-outlined icon-lg" aria-hidden="true">menu</span>
+      </button>
+    </div>
+  </div>
+  <nav id="mobile-menu" class="mobile-menu" hidden data-i18n-attr="aria-label:public.nav.mobileAriaLabel" aria-label="Navegación móvil">
+    <a href="#funcionalidades" data-i18n="public.nav.features">Funcionalidades</a>
+    <a href="pricing" data-i18n="public.nav.pricing">Precios</a>
+    <a href="#como-funciona" data-i18n="public.nav.howItWorks">Cómo funciona</a>
+    <a href="#faq" data-i18n="public.nav.faq">Preguntas frecuentes</a>
+    <a href="https://account.skrat.me/login" data-account-link="login" class="text-primary" data-i18n="public.nav.login">Iniciar sesión</a>
+    <a href="https://account.skrat.me/register" data-account-link="register" class="text-primary" data-i18n="public.nav.signupFree">Crear cuenta</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero"><div class="container hero-grid">
+    <div class="flex flex-col gap-5"><div class="flex flex-col gap-3"><p class="eyebrow" data-i18n="public.home.hero.eyebrow">Mensajes para hostelería y pequeños negocios</p><h1 class="h-display-lg" data-i18n="public.home.hero.title">Todas tus conversaciones, en un solo sitio</h1><p class="t-body-lg text-muted" data-i18n="public.home.hero.subtitle">Responde el chat de tu web y WhatsApp desde la misma bandeja. Un asistente contesta lo habitual y te avisa cuando hace falta una persona.</p></div>
+      <div class="flex flex-wrap gap-3"><a href="https://account.skrat.me/register" data-account-link="register" class="btn btn-primary btn-lg"><span data-i18n="public.home.hero.cta">Crear cuenta</span> <span class="material-symbols-outlined icon-sm" aria-hidden="true">arrow_forward</span></a><a href="#como-funciona" class="btn btn-secondary btn-lg" data-i18n="public.home.hero.secondary">Cómo funciona</a></div>
+      <p class="t-label-sm text-muted" data-i18n="public.home.hero.note">Con la misma cuenta de skrat.me</p></div>
+    <!-- Ilustración: conversación de ejemplo, no real. -->
+    <div class="lp-chat" aria-hidden="true"><div class="lp-chat-head"><span class="material-symbols-outlined icon-md">forum</span><strong data-i18n="public.home.mock.name">Restaurante de ejemplo</strong></div>
+      <p class="lp-msg" data-i18n="public.home.mock.m1">Hola, ¿tenéis mesa para 4 el viernes?</p>
+      <p class="lp-msg is-out"><span data-i18n="public.home.mock.m2">Sí, a las 21:00 hay sitio en la terraza. ¿La reservo?</span><small data-i18n="public.home.mock.ai">Asistente · IA</small></p>
+      <p class="lp-msg" data-i18n="public.home.mock.m3">Perfecto. Uno de nosotros es celíaco.</p>
+      <p class="lp-msg is-out"><span data-i18n="public.home.mock.m4">Aviso al equipo para que te lo confirme cocina.</span><small data-i18n="public.home.mock.ai">Asistente · IA</small></p>
+    </div></div></section>
+  <section id="funcionalidades" class="section lp-alt"><div class="container"><div class="section-head"><h2 class="h-headline-lg" data-i18n="public.home.features.heading">Menos teléfono sonando, menos mensajes perdidos</h2><p class="t-body-lg text-muted" data-i18n="public.home.features.subtitle">Lo que necesitas para atender bien, sin aprender otra herramienta complicada.</p></div><div class="feature-grid">
+    <article class="feature-card"><div class="flex flex-col gap-2"><div class="feature-icon"><span class="material-symbols-outlined" aria-hidden="true">forum</span></div><h3 class="h-headline-sm" data-i18n="public.home.features.f1.title">Una sola bandeja</h3><p class="t-body-md text-muted" data-i18n="public.home.features.f1.desc">Chat web y WhatsApp juntos, con responsables, notas y respuestas rápidas.</p></div></article>
+    <article class="feature-card"><div class="flex flex-col gap-2"><div class="feature-icon"><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span></div><h3 class="h-headline-sm" data-i18n="public.home.features.f2.title">Un asistente que sabe callarse</h3><p class="t-body-md text-muted" data-i18n="public.home.features.f2.desc">Responde con tu información. Si no lo sabe, lo dice y avisa a tu equipo.</p></div></article>
+    <article class="feature-card"><div class="flex flex-col gap-2"><div class="feature-icon"><span class="material-symbols-outlined" aria-hidden="true">tune</span></div><h3 class="h-headline-sm" data-i18n="public.home.features.f3.title">Tú decides cuánto hace la IA</h3><p class="t-body-md text-muted" data-i18n="public.home.features.f3.desc">Solo personas, sugerencias o respuestas automáticas. Por canal o por conversación.</p></div></article>
+    <article class="feature-card"><div class="flex flex-col gap-2"><div class="feature-icon"><span class="material-symbols-outlined" aria-hidden="true">hub</span></div><h3 class="h-headline-sm" data-i18n="public.home.features.f4.title">Conectado con tus reservas y tu carta</h3><p class="t-body-md text-muted" data-i18n="public.home.features.f4.desc">Consulta huecos, platos o pedidos en tus módulos de skrat.me.</p></div></article>
+    <article class="feature-card"><div class="flex flex-col gap-2"><div class="feature-icon"><span class="material-symbols-outlined" aria-hidden="true">chat</span></div><h3 class="h-headline-sm" data-i18n="public.home.features.f5.title">Un chat para tu web</h3><p class="t-body-md text-muted" data-i18n="public.home.features.f5.desc">Se instala con una línea y lleva tus colores.</p></div></article>
+    <article class="feature-card"><div class="flex flex-col gap-2"><div class="feature-icon"><span class="material-symbols-outlined" aria-hidden="true">language</span></div><h3 class="h-headline-sm" data-i18n="public.home.features.f6.title">En varios idiomas</h3><p class="t-body-md text-muted" data-i18n="public.home.features.f6.desc">Español, inglés y búlgaro, para tu equipo y para tus clientes.</p></div></article>
+  </div></div></section>
+  <section id="como-funciona" class="section"><div class="container"><div class="section-head"><h2 class="h-headline-lg" data-i18n="public.home.howItWorks.heading">Cómo funciona</h2><p class="t-body-lg text-muted" data-i18n="public.home.howItWorks.subtitle">Puedes empezar solo con el chat web.</p></div><div class="steps-grid">
+    <div class="step-card"><span class="t-mono-md text-primary" data-i18n="public.home.howItWorks.step1.label">Paso 1</span><h3 class="h-headline-sm" data-i18n="public.home.howItWorks.step1.title">Conecta un canal</h3><p class="t-body-md text-muted" data-i18n="public.home.howItWorks.step1.desc">El chat de tu web o tu número de WhatsApp Business.</p></div>
+    <div class="step-card"><span class="t-mono-md text-primary" data-i18n="public.home.howItWorks.step2.label">Paso 2</span><h3 class="h-headline-sm" data-i18n="public.home.howItWorks.step2.title">Cuéntale lo básico</h3><p class="t-body-md text-muted" data-i18n="public.home.howItWorks.step2.desc">Horario, carta, política de reservas y dudas frecuentes.</p></div>
+    <div class="step-card"><span class="t-mono-md text-primary" data-i18n="public.home.howItWorks.step3.label">Paso 3</span><h3 class="h-headline-sm" data-i18n="public.home.howItWorks.step3.title">Pruébalo y actívalo</h3><p class="t-body-md text-muted" data-i18n="public.home.howItWorks.step3.desc">Habla con el asistente como si fueras un cliente antes de que hable con ellos.</p></div>
+  </div></div></section>
+  <section id="faq" class="section lp-alt"><div class="container lp-narrow"><h2 class="h-headline-lg text-center lp-faq-title" data-i18n="public.home.faq.heading">Preguntas frecuentes</h2><div class="faq-list">
+    <details class="faq-item" open><summary><span data-i18n="public.home.faq.q1.q">¿La IA puede inventarse una respuesta?</span><span class="material-symbols-outlined icon-sm" aria-hidden="true">expand_more</span></summary><p class="t-body-md text-muted" data-i18n="public.home.faq.q1.a">Está limitada a la información que le das y puede avisar a una persona cuando no la encuentra. Aun así, conviene probarla antes y revisar temas delicados como las alergias.</p></details>
+    <details class="faq-item"><summary><span data-i18n="public.home.faq.q2.q">¿Puedo usar mi número de WhatsApp?</span><span class="material-symbols-outlined icon-sm" aria-hidden="true">expand_more</span></summary><p class="t-body-md text-muted" data-i18n="public.home.faq.q2.a">Sí, con WhatsApp Business y la API oficial de Meta. Ese número no puede estar en uso a la vez en la app normal, y Meta cobra algunos mensajes aparte.</p></details>
+    <details class="faq-item"><summary><span data-i18n="public.home.faq.q3.q">¿Necesito otros productos de skrat.me?</span><span class="material-symbols-outlined icon-sm" aria-hidden="true">expand_more</span></summary><p class="t-body-md text-muted" data-i18n="public.home.faq.q3.a">No. Connect funciona solo. Si tienes Booking, Menu o CRM, el asistente puede usarlos.</p></details>
+    <details class="faq-item"><summary><span data-i18n="public.home.faq.q4.q">¿Y las promociones?</span><span class="material-symbols-outlined icon-sm" aria-hidden="true">expand_more</span></summary><p class="t-body-md text-muted" data-i18n="public.home.faq.q4.a">Solo se envían a clientes que hayan dado su consentimiento, y cada mensaje explica cómo darse de baja.</p></details>
+  </div></div></section>
+  <section class="final-cta"><div class="container flex flex-col items-center gap-4"><h2 class="h-headline-lg" data-i18n="public.home.finalCta.heading">Contesta antes, sin estar pendiente del móvil</h2><p class="t-body-lg text-muted lp-cta-text" data-i18n="public.home.finalCta.subtitle">Entra con tu cuenta de skrat.me o crea una.</p><div class="flex flex-wrap justify-center gap-3"><a href="https://account.skrat.me/register" data-account-link="register" class="btn btn-primary btn-lg"><span data-i18n="public.home.finalCta.btn">Crear cuenta</span> <span class="material-symbols-outlined icon-sm" aria-hidden="true">arrow_forward</span></a><a href="pricing" class="btn btn-secondary btn-lg" data-i18n="public.home.finalCta.pricing">Ver planes</a></div></div></section>
+</main>
+
+<footer class="public-footer">
+  <div class="container footer-inner">
+    <div class="flex flex-col gap-2 footer-brand-col">
+      <div class="brand brand-sm" data-version-trigger role="button" tabindex="0" aria-expanded="false">
+        <div class="logo-mark"><img src="img/brand/mark.png" alt=""></div>
+        <img src="img/brand/wordmark.png" alt="skrat.me" class="logo-wordmark">
+      </div>
+      <span class="t-label-sm text-muted" data-i18n="public.footer.madeWith">Hecho con ❤️ desde Pleven</span>
+      <span class="version-info" data-version-info hidden></span>
+    </div>
+    <nav class="footer-nav" data-i18n-attr="aria-label:public.footer.ariaLabel" aria-label="Pie de página">
+      <a href="#funcionalidades" data-i18n="public.nav.features">Funcionalidades</a>
+      <a href="pricing" data-i18n="public.nav.pricing">Precios</a>
+      <a href="https://www.skrat.me/contact" data-i18n="public.footer.contact">Contacto</a>
+      <a href="https://www.skrat.me/privacy" data-i18n="public.footer.privacy">Política de privacidad</a>
+      <a href="https://www.skrat.me/terms" data-i18n="public.footer.terms">Condiciones de uso</a>
+    </nav>
+    <div class="footer-social-row" data-i18n-attr="aria-label:public.social.ariaLabel" aria-label="Redes sociales">
+      <a href="https://www.instagram.com/skratme/" target="_blank" rel="noopener" data-i18n-attr="aria-label:public.social.instagram" aria-label="Instagram"><img src="img/qr-icons/instagram.svg" alt="" aria-hidden="true"></a>
+      <a href="https://www.tiktok.com/@skratme" target="_blank" rel="noopener" data-i18n-attr="aria-label:public.social.tiktok" aria-label="TikTok"><img src="img/qr-icons/tiktok.svg" alt="" aria-hidden="true"></a>
+      <a href="https://www.linkedin.com/company/skratme/about/" target="_blank" rel="noopener" data-i18n-attr="aria-label:public.social.linkedin" aria-label="LinkedIn"><img src="img/qr-icons/linkedin.svg" alt="" aria-hidden="true"></a>
+      <a href="https://wa.me/34699393407?text=%C2%A1Hola%2C%20equipo%20de%20skrat.me!%20%F0%9F%91%8B%20Me%20gustar%C3%ADa%20saber%20m%C3%A1s%20sobre%20Connect." target="_blank" rel="noopener" data-i18n-attr="aria-label:public.social.whatsapp" aria-label="WhatsApp"><img src="img/qr-icons/whatsapp.svg" alt="" aria-hidden="true"></a>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="material-symbols-outlined icon-md text-muted shrink-0" aria-hidden="true">language</span>
+      <select class="select t-label-sm lp-lang" data-lang-select data-i18n-attr="aria-label:public.footer.langLabel" aria-label="Idioma">
+        <option value="es">Español</option>
+        <option value="en">English</option>
+        <option value="bg">Български</option>
+      </select>
+    </div>
+  </div>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/ui.js"></script>
+<script type="module" src="js/pages/home.js"></script>
+</body>
+</html>

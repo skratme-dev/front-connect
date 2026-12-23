@@ -1,0 +1,63 @@
+/* Páginas públicas de Connect (index.html y pricing). Completa public.css. */
+.skip-link { position: absolute; left: -9999px; top: 8px; z-index: 300; background: var(--color-primary); color: #fff; padding: 8px 14px; border-radius: var(--radius-sm); }
+.skip-link:focus { left: 8px; }
+
+.brand-product { font: 600 12px/16px var(--font-body); letter-spacing: .3px; text-transform: uppercase; color: var(--color-primary); background: var(--color-primary-tint); padding: 2px 8px; border-radius: var(--radius-full); margin-left: 6px; }
+.public-nav a { white-space: nowrap; }
+@media (max-width: 1199px) { .brand-product { display: none; } .public-nav { gap: 20px; } }
+@media (min-width: 768px) and (max-width: 1023px) { .public-nav { display: none; } .mobile-menu-btn { display: inline-flex; } }
+
+.lp-alt { background: var(--color-surface-lowest); }
+.lp-narrow { max-width: 720px; }
+.lp-faq-title { margin-bottom: 32px; }
+.lp-cta-text { max-width: 520px; }
+.lp-lang { padding: 6px 14px 6px 10px; }
+
+/* Ilustración del hero (datos de ejemplo) */
+.lp-avatar { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--color-primary-tint); color: var(--color-primary); font: 600 14px/1 var(--font-body); flex-shrink: 0; }
+.lp-chip { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: var(--radius-full); font: 600 11px/16px var(--font-body); background: var(--color-surface-high); color: var(--color-on-surface-variant); white-space: nowrap; }
+.lp-chip-gold { background: #fdf0c8; color: #7a5800; margin-left: 4px; vertical-align: middle; }
+.lp-count { font: 700 28px/32px var(--font-headline); color: var(--color-primary); font-variant-numeric: tabular-nums; }
+.lp-bar { height: 8px; border-radius: var(--radius-full); background: var(--color-surface-high); overflow: hidden; }
+.lp-bar span { display: block; height: 100%; background: var(--color-primary); border-radius: inherit; }
+
+/* Próximamente */
+.lp-soon-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); margin-top: 32px; }
+@media (min-width: 720px) { .lp-soon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.lp-soon { display: flex; gap: 14px; align-items: flex-start; padding: 18px; border: 1px dashed var(--border-strong); border-radius: var(--radius-md); background: var(--color-surface-lowest); }
+.lp-soon > .material-symbols-outlined { color: var(--color-primary); flex-shrink: 0; font-size: 24px; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius); background: var(--color-primary-tint); }
+.lp-soon p { margin-top: 2px; }
+.lp-soon-note { margin-top: 20px; }
+
+/* Precios */
+.pricing-hero { padding-bottom: 24px; }
+.pricing-hero-inner { max-width: 720px; margin: 0 auto; }
+.pricing-cards-section { padding-top: 0; }
+.plan-price-custom { font: 700 26px/40px var(--font-headline); }
+.plan-tax { margin-top: -4px; }
+.plan-soon { border-top: 1px dashed var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.plan-soon li { display: flex; gap: 8px; align-items: flex-start; font: 400 13px/18px var(--font-body); color: var(--color-on-surface-variant); }
+.plan-card .btn { margin-top: auto; }
+.pricing-state { max-width: 560px; margin: 0 auto; }
+.plan-skeleton { height: 420px; }
+.pricing-demo-note { margin-top: 16px; grid-column: 1 / -1; }
+
+#plan-compare { position: relative; }
+.compare-table { width: 100%; border-collapse: collapse; min-width: 560px; }
+.compare-table th, .compare-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); font: 400 14px/20px var(--font-body); }
+.compare-table thead th { font: 600 14px/20px var(--font-body); text-align: center; }
+.compare-table th[scope="row"] { text-align: left; font-weight: 400; color: var(--color-on-surface-variant); }
+.compare-table td { text-align: center; font-variant-numeric: tabular-nums; }
+.compare-table .material-symbols-outlined { font-size: 18px; vertical-align: middle; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* Móvil de ejemplo del hero */
+@media (min-width: 1200px) { .pricing-grid:has(> :nth-child(2):last-of-type) { grid-template-columns: repeat(2, minmax(0, 380px)); justify-content: center; } }
+
+/* Conversación de ejemplo de la portada */
+.lp-chat { justify-self: center; width: min(400px, 100%); display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 20px; background: var(--color-surface); border: 1px solid var(--color-outline-variant); box-shadow: 0 24px 60px rgba(9, 40, 30, .14); }
+.lp-chat-head { display: flex; align-items: center; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--color-outline-variant); color: var(--color-primary); }
+.lp-chat-head strong { color: var(--color-on-surface); font: 600 15px/22px var(--font-body); }
+.lp-msg { align-self: flex-start; max-width: 84%; padding: 10px 14px; border-radius: 14px 14px 14px 4px; background: var(--color-surface-container); font: 400 14px/21px var(--font-body); }
+.lp-msg.is-out { align-self: flex-end; border-radius: 14px 14px 4px; background: var(--color-primary); color: var(--color-on-primary); }
+.lp-msg small { display: block; margin-top: 4px; font-size: 12px; line-height: 16px; }

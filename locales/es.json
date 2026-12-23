@@ -1,0 +1,1602 @@
+{
+  "app": {
+    "shell": {
+      "notAvailable": "no disponible",
+      "usageUnlimited": "{count} · sin límite"
+    }
+  },
+  "common": {
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "confirm": "Confirmar",
+    "continue": "Continuar",
+    "copy": "Copiar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "loading": "Cargando…",
+    "retry": "Reintentar",
+    "save": "Guardar",
+    "noscript": "Activa JavaScript para usar skrat.me Connect.",
+    "copied": "Copiado",
+    "search": "Buscar",
+    "saved": "Cambios guardados",
+    "readOnly": "Puedes ver esta configuración, pero no cambiarla.",
+    "notInPlan": "No incluido en tu plan",
+    "simulated": "Simulado"
+  },
+  "shell": {
+    "skip": "Saltar al contenido",
+    "mainNav": "Navegación principal",
+    "tabsNav": "Accesos rápidos",
+    "openNav": "Abrir menú",
+    "organization": "Empresa",
+    "establishment": "Establecimiento",
+    "allEstablishments": "Todos los establecimientos",
+    "unlimited": "{count} · sin límite",
+    "usageLabel": "Conversaciones este mes",
+    "badgeAria": "{count} pendientes",
+    "area": {
+      "general": "Connect",
+      "ai": "Inteligencia artificial",
+      "connections": "Conexiones",
+      "outreach": "Comunicación y datos",
+      "settings": "Ajustes"
+    },
+    "nav": {
+      "dashboard": "Dashboard",
+      "conversations": "Conversaciones",
+      "assistant": "Asistente IA",
+      "knowledge": "Base de conocimiento",
+      "channels": "Canales",
+      "integrations": "Integraciones",
+      "campaigns": "Campañas y automatizaciones",
+      "stats": "Estadísticas",
+      "settings": "Configuración",
+      "plans": "Plan",
+      "account": "Mi cuenta"
+    }
+  },
+  "states": {
+    "loadError": "No se ha podido cargar esta información.",
+    "forbiddenTitle": "No tienes acceso",
+    "forbidden": "Tu usuario no tiene permiso para ver esto. Pide acceso a la persona responsable de la cuenta.",
+    "planTitle": "No incluido en tu plan",
+    "seePlans": "Ver planes",
+    "limitReached": "Has llegado al límite de tu plan en {what}: {used} de {limit}.",
+    "limitNear": "Te acercas al límite de tu plan en {what}: {used} de {limit}."
+  },
+  "demo": {
+    "badge": "Demo",
+    "title": "Modo demostración",
+    "organization": "Empresa de ejemplo",
+    "role": "Rol",
+    "latency": "Velocidad de la red",
+    "latency_fast": "Rápida",
+    "latency_normal": "Normal",
+    "latency_slow": "Lenta (3 s)",
+    "failReads": "Simular errores al cargar",
+    "offline": "Simular sin conexión",
+    "failNext": "Hacer fallar la próxima acción",
+    "tightPlan": "Simular un plan con límites",
+    "reset": "Restablecer datos de ejemplo",
+    "resetConfirm": "Se borrarán los cambios hechos en la demo. ¿Continuar?",
+    "useRealApi": "Usar la API real",
+    "notice": "Datos ficticios guardados en este navegador. No hay canales, IA ni módulos reales detrás: nada se envía a nadie.",
+    "events": "Provocar un suceso",
+    "run_message": "Mensaje nuevo",
+    "run_conversation": "Conversación nueva",
+    "run_assign": "Asignación",
+    "run_action": "Acción de la IA",
+    "run_channel": "Fallo de WhatsApp",
+    "simulate": "Generar actividad sola cada poco",
+    "sseDown": "Cortar el tiempo real",
+    "openSite": "Web de ejemplo con el chat"
+  },
+  "errors": {
+    "generic": "Algo ha fallado. Inténtalo de nuevo en unos segundos.",
+    "sessionExpiredTitle": "Tu sesión ha caducado",
+    "sessionExpired": "Por seguridad hemos cerrado la sesión. Vuelve a entrar para seguir donde lo dejaste.",
+    "signInAgain": "Entrar de nuevo",
+    "NETWORK_ERROR": "No hay conexión con el servidor. Revisa tu conexión a internet.",
+    "UNAUTHORIZED": "Tu sesión ha caducado.",
+    "FORBIDDEN": "No tienes permiso para hacer esto.",
+    "NOT_FOUND": "No lo encontramos. Puede que se haya eliminado.",
+    "VALIDATION_ERROR": "Revisa los campos marcados.",
+    "PLAN_LIMIT": "Has llegado al límite de tu plan.",
+    "FEATURE_NOT_IN_PLAN": "Esta función no está incluida en tu plan.",
+    "RATE_LIMITED": "Demasiadas peticiones seguidas. Espera un momento.",
+    "INTERNAL": "Error del servidor. Inténtalo de nuevo más tarde.",
+    "VERSION_CONFLICT": "Alguien ha cambiado esto mientras lo editabas. Recarga para ver la versión más reciente.",
+    "IDEMPOTENCY_CONFLICT": "Esta acción ya se ha enviado con otros datos. Recarga la página antes de repetirla.",
+    "SAME_PLAN": "Ya tienes ese plan.",
+    "EXTERNAL_OWNED": "Este dato lo gestiona el módulo de origen. Cámbialo allí.",
+    "FILE_TOO_LARGE": "El archivo pesa demasiado.",
+    "INVALID_TRANSITION": "Esa acción no está disponible en el estado actual. Recarga la página.",
+    "LINK_EXPIRED": "Este enlace ha caducado.",
+    "UNAVAILABLE": "Esta opción no está disponible ahora mismo.",
+    "FILE_TYPE": "Ese tipo de archivo no se admite.",
+    "FILE_EMPTY": "El archivo está vacío.",
+    "UPLOAD_FAILED": "No se ha podido subir el archivo.",
+    "WINDOW_CLOSED": "Han pasado más de 24 horas desde el último mensaje del cliente. WhatsApp solo permite enviar una plantilla.",
+    "CONSENT_REQUIRED": "Este cliente no ha dado su consentimiento para recibir comunicaciones comerciales por este canal.",
+    "CHANNEL_NOT_CONNECTED": "El canal no está conectado, así que no se puede enviar.",
+    "CHANNEL_NOT_AVAILABLE": "Este canal todavía no está disponible.",
+    "CONVERSATION_CLOSED": "La conversación está cerrada. Reábrela para responder.",
+    "IDENTITY_NOT_VERIFIED": "La identidad del cliente no está verificada, así que esta acción no se puede ejecutar.",
+    "NOTHING_TO_SUMMARIZE": "Todavía no hay mensajes del cliente.",
+    "NOTHING_TO_RETRY": "No queda ningún envío que se pueda reintentar.",
+    "NO_RECIPIENTS": "Nadie de este segmento puede recibir el mensaje.",
+    "MODULE_REQUIRED": "Activa antes el módulo en Integraciones.",
+    "TEMPLATE_IN_USE": "Esta plantilla se usa en una automatización o en un envío pendiente."
+  },
+  "validation": {
+    "REQUIRED": "Este campo es obligatorio.",
+    "EMAIL": "Escribe un email válido.",
+    "URL": "Escribe una dirección web que empiece por https://",
+    "NUMBER": "Escribe un número, por ejemplo 12,50.",
+    "FORMAT": "El formato no es válido.",
+    "TOO_LONG": "Es demasiado largo.",
+    "TOO_MANY": "Hay demasiados elementos.",
+    "TAKEN": "Ya está en uso.",
+    "INVALID": "Valor no válido.",
+    "NOT_FOUND": "No existe.",
+    "RANGE": "Debe estar entre {min} y {max}.",
+    "COLOR": "Elige un color válido.",
+    "SLUG": "Usa entre 2 y 24 letras minúsculas, números o guiones, sin espacios ni tildes.",
+    "MAX": "No puede ser mayor que {max}.",
+    "URL_HTTPS": "Escribe una dirección pública que empiece por https://",
+    "DOMAIN": "Escribe solo dominios, uno por línea. Por ejemplo: miweb.com",
+    "TEMPLATE_NOT_READY": "Esta plantilla todavía no está aprobada.",
+    "TEMPLATE_CHANNEL": "Esta plantilla es de otro canal.",
+    "TEMPLATE_CATEGORY": "Un aviso operativo no puede usar una plantilla comercial.",
+    "UNKNOWN_VARIABLE": "Hay variables que no existen: {names}",
+    "OPT_OUT_REQUIRED": "Un mensaje comercial tiene que decir cómo darse de baja. Por ejemplo: «Responde BAJA».",
+    "PAST_DATE": "Elige una fecha futura.",
+    "FILE_TYPE": "Ese tipo de archivo no se admite."
+  },
+  "plans": {
+    "title": "Plan",
+    "heading": "Tu plan",
+    "intro": "La contratación y los pagos son los mismos para todos los productos de skrat.me.",
+    "billing": "Recibos y método de pago",
+    "provisional": "Planes provisionales: los nombres, precios y límites de Connect todavía no están definidos.",
+    "current": "Plan actual",
+    "currentPlan": "Tu plan actual",
+    "renews": "Se renueva el {date}",
+    "change": "Planes disponibles",
+    "note": "Los precios los fija el sistema de contratación de skrat.me.",
+    "switchTo": "Cambiar a {name}",
+    "confirmTitle": "¿Cambiar a {name}?",
+    "confirmText": "Te llevaremos a la página de contratación de skrat.me.",
+    "portalDemo": "En la demo no hay recibos."
+  },
+  "public": {
+    "nav": {
+      "skip": "Saltar al contenido",
+      "home": "skrat.me Connect, inicio",
+      "product": "Connect",
+      "mainAriaLabel": "Navegación principal",
+      "mobileAriaLabel": "Navegación móvil",
+      "features": "Funcionalidades",
+      "pricing": "Precios",
+      "howItWorks": "Cómo funciona",
+      "faq": "Preguntas frecuentes",
+      "login": "Iniciar sesión",
+      "signupFree": "Crear cuenta",
+      "openMenu": "Abrir menú",
+      "openApp": "Ir a la app"
+    },
+    "footer": {
+      "madeWith": "Hecho con ❤️ desde Pleven",
+      "ariaLabel": "Pie de página",
+      "contact": "Contacto",
+      "privacy": "Política de privacidad",
+      "terms": "Condiciones de uso",
+      "langLabel": "Idioma"
+    },
+    "social": {
+      "ariaLabel": "Redes sociales",
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "linkedin": "LinkedIn",
+      "whatsapp": "WhatsApp"
+    },
+    "planValues": {
+      "unlimited": "Ilimitado",
+      "yes": "Incluido",
+      "no": "No incluido"
+    },
+    "pricing": {
+      "title": "Planes · skrat.me Connect",
+      "metaDescription": "Planes de skrat.me Connect.",
+      "hero": {
+        "heading": "Planes de Connect",
+        "subtitle": "Estamos cerrando los planes. Aquí verás lo que incluirá cada uno."
+      },
+      "billing": {
+        "ariaLabel": "Ciclo de facturación",
+        "monthly": "Mensual",
+        "annual": "Anual"
+      },
+      "perMonth": "/mes",
+      "forever": "para siempre",
+      "custom": "A medida",
+      "billedAnnually": "{price} al año",
+      "save": "ahorras un {pct} %",
+      "taxIncluded": "IVA incluido",
+      "taxExcluded": "IVA no incluido",
+      "badgePopular": "El más elegido",
+      "soon": "Próximamente en este plan",
+      "ctaFree": "Empieza gratis",
+      "ctaChoose": "Elegir {name}",
+      "ctaContact": "Hablar con ventas",
+      "demoNote": "Planes provisionales: los nombres, precios y límites definitivos todavía no están decididos.",
+      "compare": {
+        "heading": "Compara los planes",
+        "subtitle": "Lo que incluye cada uno, en detalle."
+      },
+      "finalCta": {
+        "heading": "Pruébalo con tu cuenta de skrat.me"
+      },
+      "undefined": "Precio por definir",
+      "faq": {
+        "heading": "Preguntas sobre los planes",
+        "q1": {
+          "q": "¿Cuánto costará?",
+          "a": "Todavía no hay precios. Se publicarán en esta página antes de que se pueda contratar."
+        },
+        "q2": {
+          "q": "¿Qué se paga aparte?",
+          "a": "Meta cobra determinados mensajes de WhatsApp según el país y el tipo. Los demás módulos de skrat.me tienen sus propios planes."
+        },
+        "q3": {
+          "q": "¿Uso la misma cuenta que en otros productos?",
+          "a": "Sí. La cuenta, la contratación y los pagos son los de skrat.me."
+        }
+      }
+    },
+    "home": {
+      "title": "skrat.me Connect: todas tus conversaciones en un sitio",
+      "metaDescription": "Atiende el chat de tu web y WhatsApp desde una sola bandeja, con un asistente que responde con tu información.",
+      "hero": {
+        "eyebrow": "Mensajes para hostelería y pequeños negocios",
+        "title": "Todas tus conversaciones, en un solo sitio",
+        "subtitle": "Responde el chat de tu web y WhatsApp desde la misma bandeja. Un asistente contesta lo habitual y te avisa cuando hace falta una persona.",
+        "cta": "Crear cuenta",
+        "secondary": "Cómo funciona",
+        "note": "Con la misma cuenta de skrat.me"
+      },
+      "mock": {
+        "name": "Restaurante de ejemplo",
+        "m1": "Hola, ¿tenéis mesa para 4 el viernes?",
+        "m2": "Sí, a las 21:00 hay sitio en la terraza. ¿La reservo?",
+        "m3": "Perfecto. Uno de nosotros es celíaco.",
+        "m4": "Aviso al equipo para que te lo confirme cocina.",
+        "ai": "Asistente · IA"
+      },
+      "features": {
+        "heading": "Menos teléfono sonando, menos mensajes perdidos",
+        "subtitle": "Lo que necesitas para atender bien, sin aprender otra herramienta complicada.",
+        "f1": {
+          "title": "Una sola bandeja",
+          "desc": "Chat web y WhatsApp juntos, con responsables, notas y respuestas rápidas."
+        },
+        "f2": {
+          "title": "Un asistente que sabe callarse",
+          "desc": "Responde con tu información. Si no lo sabe, lo dice y avisa a tu equipo."
+        },
+        "f3": {
+          "title": "Tú decides cuánto hace la IA",
+          "desc": "Solo personas, sugerencias o respuestas automáticas. Por canal o por conversación."
+        },
+        "f4": {
+          "title": "Conectado con tus reservas y tu carta",
+          "desc": "Consulta huecos, platos o pedidos en tus módulos de skrat.me."
+        },
+        "f5": {
+          "title": "Un chat para tu web",
+          "desc": "Se instala con una línea y lleva tus colores."
+        },
+        "f6": {
+          "title": "En varios idiomas",
+          "desc": "Español, inglés y búlgaro, para tu equipo y para tus clientes."
+        }
+      },
+      "howItWorks": {
+        "heading": "Cómo funciona",
+        "subtitle": "Puedes empezar solo con el chat web.",
+        "step1": {
+          "label": "Paso 1",
+          "title": "Conecta un canal",
+          "desc": "El chat de tu web o tu número de WhatsApp Business."
+        },
+        "step2": {
+          "label": "Paso 2",
+          "title": "Cuéntale lo básico",
+          "desc": "Horario, carta, política de reservas y dudas frecuentes."
+        },
+        "step3": {
+          "label": "Paso 3",
+          "title": "Pruébalo y actívalo",
+          "desc": "Habla con el asistente como si fueras un cliente antes de que hable con ellos."
+        }
+      },
+      "faq": {
+        "heading": "Preguntas frecuentes",
+        "q1": {
+          "q": "¿La IA puede inventarse una respuesta?",
+          "a": "Está limitada a la información que le das y puede avisar a una persona cuando no la encuentra. Aun así, conviene probarla antes y revisar temas delicados como las alergias."
+        },
+        "q2": {
+          "q": "¿Puedo usar mi número de WhatsApp?",
+          "a": "Sí, con WhatsApp Business y la API oficial de Meta. Ese número no puede estar en uso a la vez en la app normal, y Meta cobra algunos mensajes aparte."
+        },
+        "q3": {
+          "q": "¿Necesito otros productos de skrat.me?",
+          "a": "No. Connect funciona solo. Si tienes Booking, Menu o CRM, el asistente puede usarlos."
+        },
+        "q4": {
+          "q": "¿Y las promociones?",
+          "a": "Solo se envían a clientes que hayan dado su consentimiento, y cada mensaje explica cómo darse de baja."
+        }
+      },
+      "finalCta": {
+        "heading": "Contesta antes, sin estar pendiente del móvil",
+        "subtitle": "Entra con tu cuenta de skrat.me o crea una.",
+        "btn": "Crear cuenta",
+        "pricing": "Ver planes"
+      }
+    },
+    "planFeatures": {
+      "connect_channels_max": {
+        "label": "Canales",
+        "unlimited": "Canales sin límite",
+        "limited": {
+          "one": "{count} canal",
+          "other": "{count} canales"
+        }
+      },
+      "connect_agents_max": {
+        "label": "Personas del equipo",
+        "unlimited": "Equipo sin límite",
+        "limited": {
+          "one": "{count} persona del equipo",
+          "other": "{count} personas del equipo"
+        }
+      },
+      "connect_conversations_month_max": {
+        "label": "Conversaciones al mes",
+        "unlimited": "Conversaciones sin límite",
+        "limited": {
+          "one": "{count} conversación al mes",
+          "other": "{count} conversaciones al mes"
+        }
+      },
+      "connect_messages_month_max": {
+        "label": "Mensajes al mes",
+        "unlimited": "Mensajes sin límite",
+        "limited": {
+          "one": "{count} mensaje al mes",
+          "other": "{count} mensajes al mes"
+        }
+      },
+      "connect_ai_credits_month_max": {
+        "label": "Créditos de IA al mes",
+        "unlimited": "Créditos de IA sin límite",
+        "limited": {
+          "one": "{count} crédito de IA al mes",
+          "other": "{count} créditos de IA al mes"
+        }
+      },
+      "connect_knowledge_sources_max": {
+        "label": "Fuentes de conocimiento",
+        "unlimited": "Fuentes de conocimiento sin límite",
+        "limited": {
+          "one": "{count} fuente de conocimiento",
+          "other": "{count} fuentes de conocimiento"
+        }
+      },
+      "connect_automations_max": {
+        "label": "Automatizaciones activas",
+        "unlimited": "Automatizaciones sin límite",
+        "limited": {
+          "one": "{count} automatización activa",
+          "other": "{count} automatizaciones activas"
+        }
+      },
+      "connect_ai_auto": {
+        "label": "IA automática",
+        "included": "IA que responde sola"
+      },
+      "connect_campaigns": {
+        "label": "Envíos a segmentos",
+        "included": "Envíos a segmentos de clientes"
+      },
+      "connect_integrations": {
+        "label": "Integraciones con skrat.me",
+        "included": "Integraciones con skrat.me"
+      }
+    }
+  },
+  "titles": {
+    "dashboard": "Dashboard · skrat.me Connect",
+    "conversations": "Conversaciones · skrat.me Connect",
+    "assistant": "Asistente IA · skrat.me Connect",
+    "knowledge": "Base de conocimiento · skrat.me Connect",
+    "channels": "Canales · skrat.me Connect",
+    "widget": "Chat web · skrat.me Connect",
+    "integrations": "Integraciones · skrat.me Connect",
+    "campaigns": "Campañas y automatizaciones · skrat.me Connect",
+    "stats": "Estadísticas · skrat.me Connect",
+    "settings": "Configuración · skrat.me Connect",
+    "plans": "Plan · skrat.me Connect"
+  },
+  "roles": {
+    "OWNER": "Propietario",
+    "MANAGER": "Encargado",
+    "AGENT": "Agente"
+  },
+  "languages": {
+    "es": "Español",
+    "en": "Inglés",
+    "bg": "Búlgaro"
+  },
+  "units": {
+    "seconds": "{n} s",
+    "minutes": "{n} min",
+    "hours": "{n} h"
+  },
+  "form": {
+    "from": "{day}, desde",
+    "to": "{day}, hasta",
+    "unsaved": "Tienes cambios sin guardar",
+    "discard": "Descartar"
+  },
+  "connection": {
+    "connecting": "Conectando…",
+    "live": "En tiempo real",
+    "reconnecting": "Reconectando…",
+    "offline": "Sin conexión",
+    "stopped": "Tiempo real detenido"
+  },
+  "pager": {
+    "label": "Paginación",
+    "status": "Página {page} de {pages} · {total} en total",
+    "prev": "Anterior",
+    "next": "Siguiente"
+  },
+  "range": {
+    "7": "7 días",
+    "30": "30 días",
+    "90": "90 días",
+    "label": "Periodo",
+    "custom": "Otras fechas",
+    "from": "Desde",
+    "to": "Hasta"
+  },
+  "channels": {
+    "WEBCHAT": "Chat web",
+    "WHATSAPP": "WhatsApp",
+    "INSTAGRAM": "Instagram",
+    "MESSENGER": "Messenger",
+    "TELEGRAM": "Telegram",
+    "EMAIL": "Email",
+    "SMS": "SMS",
+    "PHONE": "Teléfono"
+  },
+  "dashboard": {
+    "intro": "Lo que hay que atender ahora y cómo va el periodo.",
+    "kpi": {
+      "pending": "Pendientes",
+      "received": "Conversaciones recibidas",
+      "resolved": "Resueltas",
+      "aiHandledRate": "Atendidas por IA",
+      "firstResponseSeconds": "Primera respuesta (media)",
+      "bookings": "Reservas generadas"
+    },
+    "now": "Ahora mismo",
+    "noPrevious": "Sin datos anteriores",
+    "vsPrevious": "frente al periodo anterior",
+    "pendingTitle": "Pendientes de respuesta",
+    "seeAll": "Ver todas",
+    "nothingPending": "No hay nada pendiente.",
+    "channelsTitle": "Canales",
+    "manage": "Gestionar",
+    "aiTitle": "Consumo de IA este mes",
+    "aiCredits": "Créditos de IA",
+    "seeUsage": "Ver consumo y límites",
+    "byChannel": "Conversaciones por canal",
+    "setup": {
+      "title": "Prepara Connect en cuatro pasos",
+      "text": "Cuando llegue la primera conversación verás aquí tus datos.",
+      "go": "Empezar",
+      "channel": {
+        "title": "Conecta un canal",
+        "text": "El chat web se instala en un minuto."
+      },
+      "knowledge": {
+        "title": "Cuéntale lo básico de tu negocio",
+        "text": "Horario, política de reservas y preguntas habituales."
+      },
+      "assistant": {
+        "title": "Elige cómo responde la IA",
+        "text": "Puede sugerir respuestas o contestar por su cuenta."
+      },
+      "modules": {
+        "title": "Conecta tus módulos de skrat.me",
+        "text": "Para consultar reservas, carta o puntos desde el chat."
+      }
+    }
+  },
+  "inbox": {
+    "all": "Todas",
+    "search": "Buscar cliente o mensaje",
+    "filters": "Filtros",
+    "statusGroup": "Filtrar por estado",
+    "channel": "Canal",
+    "anyChannel": "Todos los canales",
+    "assignee": "Responsable",
+    "anyAssignee": "Cualquier responsable",
+    "mine": "Asignadas a mí",
+    "unassigned": "Sin asignar",
+    "mode": "Modo",
+    "anyMode": "Cualquier modo",
+    "tag": "Etiqueta",
+    "onlyUnread": "Sin leer",
+    "unread": "sin leer",
+    "needsHuman": "Necesita una persona",
+    "clearFilters": "Quitar filtros",
+    "aiHandling": "Atiende la IA",
+    "byAi": "IA",
+    "byTeam": "Equipo",
+    "noMessages": "Sin mensajes todavía",
+    "more": "Cargar más",
+    "emptyTitle": "Aún no hay conversaciones",
+    "empty": "Aparecerán aquí en cuanto un cliente te escriba por un canal conectado.",
+    "noResultsTitle": "Sin resultados",
+    "noResults": "Prueba con otra búsqueda o quita algún filtro.",
+    "goChannels": "Ver canales",
+    "active": "Conversación activa",
+    "pickTitle": "Elige una conversación",
+    "pick": "Verás aquí el historial y podrás responder.",
+    "history": "Historial de mensajes",
+    "newMessages": "Mensajes nuevos",
+    "older": "Ver mensajes anteriores",
+    "back": "Volver a la lista",
+    "customer": "Ficha del cliente",
+    "moreActions": "Más acciones",
+    "modeHint": "Quién responde en esta conversación",
+    "assign": "Asignar",
+    "transfer": "Transferir",
+    "unassign": "Dejar sin asignar",
+    "transferNote": "Nota para quien la reciba (opcional)",
+    "assigned": "Conversación asignada",
+    "you": "(tú)",
+    "online": "Disponible",
+    "away": "No disponible",
+    "editTags": "Editar etiquetas",
+    "close": "Cerrar",
+    "closed": "Conversación cerrada",
+    "reopen": "Reabrir",
+    "markPending": "Marcar como pendiente",
+    "takeOver": "Atender yo",
+    "handoffNotice": "La IA ha dejado de responder. Motivo: {reason}",
+    "summary": "Resumen",
+    "summarize": "Resumir conversación",
+    "refreshSummary": "Actualizar resumen",
+    "autoTitle": "¿Dejar que responda la IA?",
+    "autoText": "El asistente contestará sin que nadie revise antes el mensaje. Si no sabe algo, avisará al equipo.",
+    "autoConfirm": "Activar IA",
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "aiAuthor": "{name} · IA",
+    "template": "Plantilla",
+    "sources": "Fuentes",
+    "sendFailed": "No se ha entregado.",
+    "noteBy": "Nota de {name}. No la ve el cliente.",
+    "deleteNote": "¿Eliminar la nota?",
+    "deleteNoteText": "No se puede recuperar.",
+    "decidedBy": "Decidido por {name}",
+    "sensitiveHint": "Acción sensible: no se hará nada hasta que alguien la confirme.",
+    "approve": "Confirmar",
+    "reject": "Rechazar",
+    "approveTitle": "¿Ejecutar esta acción?",
+    "approveText": "Se cambiarán datos reales del cliente en el otro módulo. El servidor comprobará antes su identidad y la disponibilidad.",
+    "approved": "Acción realizada",
+    "rejected": "Acción rechazada",
+    "composerMode": "Tipo de mensaje",
+    "reply": "Responder",
+    "internalNote": "Nota interna",
+    "placeholder": "Escribe tu respuesta. Usa / para las respuestas rápidas",
+    "notePlaceholder": "Escribe una nota para tu equipo",
+    "send": "Enviar",
+    "saveNote": "Guardar nota",
+    "attach": "Adjuntar archivo",
+    "removeFile": "Quitar {name}",
+    "quickReplies": "Respuestas rápidas",
+    "noQuickReplies": "No hay ninguna que coincida.",
+    "createQuickReply": "Crear una",
+    "suggest": "Sugerir",
+    "suggestion": "Respuesta sugerida. Revísala antes de enviarla.",
+    "useSuggestion": "Usar",
+    "dropSuggestion": "Descartar",
+    "useTemplate": "Usar plantilla",
+    "noTemplates": "No hay plantillas aprobadas para este canal. Créalas en Campañas y automatizaciones.",
+    "templateHint": "Las plantillas se pueden enviar aunque hayan pasado 24 horas. El proveedor puede cobrar por cada una.",
+    "windowLeft": {
+      "one": "Puedes responder libremente durante {count} h",
+      "other": "Puedes responder libremente durante {count} h"
+    },
+    "block": {
+      "NO_PERMISSION": "Tu usuario puede leer las conversaciones, pero no responder.",
+      "CLOSED": "Esta conversación está cerrada.",
+      "CHANNEL_DOWN": "El canal tiene un problema de conexión. No se pueden enviar mensajes hasta que se recupere.",
+      "WINDOW_CLOSED": "Han pasado más de 24 horas desde el último mensaje del cliente. WhatsApp solo permite enviar una plantilla aprobada."
+    }
+  },
+  "timeline": {
+    "CREATED": "Conversación iniciada",
+    "ASSIGNED": "Asignada a {to}",
+    "UNASSIGNED": "Sin responsable",
+    "TRANSFERRED": "Transferida a {to}",
+    "CLOSED": "Conversación cerrada. {by}",
+    "REOPENED": "Conversación reabierta. {by}",
+    "AI_MODE_CHANGED": "Modo: {mode}",
+    "HANDOFF_REQUESTED": "La IA pide una persona: {reason}",
+    "CONTACT_LINKED": "Contacto vinculado con {customer}. {by}",
+    "CONTACT_VERIFIED": "El cliente ha verificado su identidad"
+  },
+  "contact": {
+    "anonymous": "Visitante sin identificar",
+    "since": "Contacto desde el {date}",
+    "webVisitor": "Visitante del chat web",
+    "verified": "Verificado",
+    "edit": "Editar contacto",
+    "name": "Nombre",
+    "email": "Email",
+    "phone": "Teléfono",
+    "language": "Idioma",
+    "tags": "Etiquetas",
+    "tagsHint": "Separadas por comas, 10 como máximo.",
+    "crm": "Ficha de CRM",
+    "visits": {
+      "one": "{count} visita",
+      "other": "{count} visitas"
+    },
+    "notLinked": "Este contacto no está vinculado a ningún cliente.",
+    "link": "Vincular",
+    "unlink": "Desvincular",
+    "linked": "Contacto vinculado",
+    "unlinked": "Contacto desvinculado",
+    "unlinkTitle": "¿Desvincular de CRM?",
+    "unlinkText": "Dejarás de ver aquí sus reservas, pedidos y puntos. No se borra nada en CRM.",
+    "suggested": {
+      "VERIFIED_PHONE": "Tiene el mismo teléfono verificado.",
+      "VERIFIED_EMAIL": "Tiene el mismo email verificado."
+    },
+    "search": "Buscar en CRM",
+    "searchTitle": "Vincular con un cliente de CRM",
+    "searchLabel": "Nombre, email o teléfono",
+    "noResults": "No hay clientes que coincidan.",
+    "manualWarning": "Dos personas pueden llamarse igual. Vincula solo si has comprobado quién es, por ejemplo preguntando por su última reserva.",
+    "manualConfirm": "He comprobado que es la misma persona",
+    "pickFirst": "Elige un cliente y confirma que lo has comprobado.",
+    "none": "Nada por ahora.",
+    "bookings": "Reservas",
+    "people": {
+      "one": "{count} persona",
+      "other": "{count} personas"
+    },
+    "orders": "Pedidos",
+    "loyalty": "Fidelización",
+    "points": {
+      "one": "{count} punto",
+      "other": "{count} puntos"
+    },
+    "unavailable": {
+      "MODULE_NOT_ACTIVE": "El módulo no está activo.",
+      "NOT_LINKED": "Vincula el contacto para verlo."
+    },
+    "consents": "Consentimiento comercial",
+    "consentHint": "Solo afecta a promociones. Los avisos de una reserva o un pedido no lo necesitan.",
+    "change": "Cambiar",
+    "consentTitle": "Consentimiento por {channel}",
+    "consentText": "Anota solo lo que el cliente haya dicho de forma expresa.",
+    "consentAnswer": "Respuesta del cliente",
+    "consentMeaning": {
+      "GRANTED": "Quiere recibir promociones.",
+      "DENIED": "No quiere recibirlas."
+    },
+    "consentSource": "Cómo lo dijo",
+    "consentEvidence": "Prueba",
+    "consentEvidenceHint": "Por ejemplo: «Lo pidió en el mensaje del 3 de marzo».",
+    "interactions": "Conversaciones anteriores",
+    "thisConversation": "Esta conversación",
+    "conversation": "Conversación",
+    "notes": "Notas internas",
+    "privacy": "Privacidad",
+    "export": "Exportar sus datos",
+    "exportDone": "Exportación solicitada. Avisaremos cuando esté lista.",
+    "erase": "Eliminar sus datos",
+    "eraseTitle": "Eliminar los datos de este contacto",
+    "eraseText": "Se borrarán sus mensajes, notas y datos de contacto en Connect. No se puede deshacer. Los datos de CRM se eliminan desde CRM.",
+    "eraseConfirm": "Escribe «{name}» para confirmar",
+    "eraseDone": "Datos eliminados"
+  },
+  "actions": {
+    "booking_availability_read": "Consultar disponibilidad",
+    "booking_reservation_create": "Crear una reserva",
+    "booking_reservation_update": "Cambiar una reserva",
+    "booking_reservation_cancel": "Cancelar una reserva",
+    "menu_items_read": "Consultar la carta",
+    "menu_allergens_read": "Consultar alérgenos registrados",
+    "pages_info_read": "Consultar la página del negocio",
+    "pos_orders_read": "Consultar pedidos",
+    "assist_handoff_request": "Avisar a una persona",
+    "crm_customer_identify": "Identificar al cliente",
+    "crm_interaction_log": "Guardar la interacción en CRM",
+    "loyalty_balance_read": "Consultar puntos y premios",
+    "marketing_automation_run": "Ejecutar una automatización",
+    "marketing_message_send": "Enviar un mensaje de campaña",
+    "billing_invoices_read": "Consultar facturas"
+  },
+  "actionInput": {
+    "partySize": "Personas",
+    "time": "Hora",
+    "date": "Fecha",
+    "bookingId": "Reserva",
+    "product": "Producto",
+    "query": "Consulta"
+  },
+  "actionResult": {
+    "NO_ONLINE_AVAILABILITY": "No hay mesa disponible en línea para ese grupo.",
+    "SLOTS_FOUND": "Hay huecos disponibles.",
+    "ALLERGENS_FOUND": "Hay alérgenos registrados. Confírmalos siempre con cocina.",
+    "ITEMS_FOUND": "Encontrado en la carta.",
+    "ORDER_FOUND": "Pedido encontrado.",
+    "CREATED": "Reserva creada.",
+    "UPDATED": "Cambio realizado.",
+    "REQUESTED": "Equipo avisado.",
+    "SLOT_TAKEN": "La mesa ya no estaba libre."
+  },
+  "topics": {
+    "BOOKING": "Reservas",
+    "HOURS": "Horarios",
+    "MENU": "Carta",
+    "ALLERGENS": "Alérgenos",
+    "GROUPS": "Grupos",
+    "PARKING": "Aparcamiento",
+    "COMPLAINT": "Quejas",
+    "OTHER": "Otros"
+  },
+  "variables": {
+    "first_name": "Nombre del cliente",
+    "business_name": "Nombre del negocio",
+    "booking_date": "Fecha de la reserva",
+    "booking_time": "Hora de la reserva",
+    "party_size": "Número de personas",
+    "order_number": "Número de pedido",
+    "reward_name": "Premio",
+    "coupon_code": "Código del cupón",
+    "expiry_date": "Fecha de caducidad",
+    "link": "Enlace"
+  },
+  "enums": {
+    "conversationStatus": {
+      "PENDING": "Pendiente",
+      "OPEN": "Abierta",
+      "CLOSED": "Cerrada"
+    },
+    "conversationStatusPlural": {
+      "PENDING": "Pendientes",
+      "OPEN": "Abiertas",
+      "CLOSED": "Cerradas"
+    },
+    "aiMode": {
+      "HUMAN": "Solo personas",
+      "COPILOT": "Copiloto",
+      "AUTO": "IA automática"
+    },
+    "channelStatus": {
+      "NOT_CONFIGURED": "Sin configurar",
+      "CONNECTING": "Conectando",
+      "CONNECTED": "Conectado",
+      "ERROR": "Con errores",
+      "DISCONNECTED": "Desconectado",
+      "COMING_SOON": "Próximamente"
+    },
+    "capability": {
+      "TEXT": "Texto",
+      "ATTACHMENTS": "Archivos",
+      "TEMPLATES": "Plantillas",
+      "DELIVERY_RECEIPTS": "Aviso de entrega",
+      "READ_RECEIPTS": "Aviso de lectura",
+      "QUICK_ACTIONS": "Botones rápidos",
+      "PROACTIVE": "Iniciar conversaciones"
+    },
+    "delivery": {
+      "QUEUED": "Enviando",
+      "SENT": "Enviado",
+      "DELIVERED": "Entregado",
+      "READ": "Leído",
+      "FAILED": "Fallido"
+    },
+    "deliveryError": {
+      "RECIPIENT_UNAVAILABLE": "El destinatario no está disponible.",
+      "WINDOW_CLOSED": "Pasaron las 24 horas. Usa una plantilla.",
+      "TEMPLATE_PAUSED": "La plantilla está en pausa.",
+      "RATE_LIMITED": "Demasiados envíos seguidos.",
+      "PROVIDER_ERROR": "Fallo del proveedor.",
+      "OPTED_OUT": "Se dio de baja."
+    },
+    "actionStatus": {
+      "PENDING_APPROVAL": "Espera confirmación",
+      "SUCCEEDED": "Hecho",
+      "FAILED": "Falló",
+      "REJECTED": "Rechazada",
+      "SIMULATED": "Simulada"
+    },
+    "actionKind": {
+      "READ": "Consulta",
+      "WRITE": "Modifica",
+      "SENSITIVE": "Sensible"
+    },
+    "answer": {
+      "UNKNOWN": "No lo sabe"
+    },
+    "handoff": {
+      "CUSTOMER_REQUEST": "El cliente lo pide",
+      "UNKNOWN_ANSWER": "No sabe la respuesta",
+      "COMPLAINT": "Hay una queja",
+      "ALLERGY": "Alergias o intolerancias",
+      "LARGE_GROUP": "Grupo grande",
+      "PAYMENT": "Pagos y devoluciones",
+      "NEGATIVE_SENTIMENT": "El cliente está molesto",
+      "REPEATED_FAILURE": "Varios intentos sin éxito"
+    },
+    "role": {
+      "OWNER": "Propietario",
+      "MANAGER": "Encargado",
+      "AGENT": "Agente"
+    },
+    "linkState": {
+      "UNLINKED": "Sin vincular",
+      "LINKED": "Vinculado a mano",
+      "VERIFIED": "Verificado"
+    },
+    "linkEvidence": {
+      "VERIFIED_PHONE": "Por teléfono verificado",
+      "VERIFIED_EMAIL": "Por email verificado",
+      "MANUAL": "Comprobado por el equipo"
+    },
+    "bookingStatus": {
+      "CONFIRMED": "Confirmada",
+      "PENDING": "Por confirmar",
+      "COMPLETED": "Terminada",
+      "CANCELLED": "Cancelada",
+      "NO_SHOW": "No se presentó"
+    },
+    "consent": {
+      "GRANTED": "Acepta",
+      "DENIED": "No acepta",
+      "UNKNOWN": "No consta"
+    },
+    "consentSource": {
+      "IN_PERSON": "En persona",
+      "CONVERSATION": "En la conversación",
+      "FORM": "Formulario",
+      "CRM": "CRM"
+    },
+    "sourceType": {
+      "FAQ": "Pregunta frecuente",
+      "TEXT": "Información escrita",
+      "HOURS": "Horario",
+      "POLICY": "Política",
+      "PDF": "PDF",
+      "FILE": "Archivo de texto",
+      "URL": "Página web",
+      "PAGES": "skrat.me Pages",
+      "CATALOG": "Carta o catálogo"
+    },
+    "sourceStatus": {
+      "QUEUED": "En cola",
+      "PROCESSING": "Procesando",
+      "READY": "Lista",
+      "ERROR": "Con error"
+    },
+    "sourceError": {
+      "UNREADABLE": "No hemos podido leer el texto. Si es un escaneado, sube una versión con texto.",
+      "EMPTY": "El documento no tiene texto.",
+      "URL_UNREACHABLE": "La página no responde.",
+      "URL_BLOCKED": "No se puede leer esa dirección. Tiene que ser una página pública.",
+      "UNSUPPORTED": "Formato no admitido.",
+      "MODULE_UNAVAILABLE": "El módulo de origen no responde."
+    },
+    "personality": {
+      "HOST": "Anfitrión",
+      "EXPERT": "Experto",
+      "CONCISE": "Directo",
+      "ENTHUSIAST": "Entusiasta"
+    },
+    "tone": {
+      "WARM": "Cercano",
+      "NEUTRAL": "Neutro",
+      "FORMAL": "Formal",
+      "CASUAL": "Informal"
+    },
+    "replyLength": {
+      "SHORT": "Cortas",
+      "MEDIUM": "Medias",
+      "DETAILED": "Detalladas"
+    },
+    "contract": {
+      "CONTRACTED": "Contratado",
+      "NOT_CONTRACTED": "No contratado"
+    },
+    "integrationStatus": {
+      "ACTIVE": "Activa",
+      "INACTIVE": "Desactivada",
+      "ERROR": "Con errores",
+      "NOT_CONTRACTED": "No contratada"
+    },
+    "category": {
+      "OPERATIONAL": "Operativo",
+      "COMMERCIAL": "Comercial"
+    },
+    "campaignStatus": {
+      "DRAFT": "Borrador",
+      "SCHEDULED": "Programado",
+      "SENDING": "Enviando",
+      "PAUSED": "En pausa",
+      "COMPLETED": "Terminado",
+      "CANCELLED": "Cancelado",
+      "FAILED": "Fallido"
+    },
+    "exclusion": {
+      "NO_CONSENT": "sin consentimiento comercial",
+      "NO_ADDRESS": "sin número en este canal",
+      "OPTED_OUT": "se dieron de baja",
+      "FREQUENCY_CAP": "ya recibieron otro mensaje hace poco"
+    },
+    "templateStatus": {
+      "DRAFT": "Borrador",
+      "IN_REVIEW": "En revisión",
+      "APPROVED": "Aprobada",
+      "REJECTED": "Rechazada",
+      "PAUSED": "En pausa"
+    },
+    "rejection": {
+      "PROMOTIONAL_CONTENT": "El proveedor la rechazó por lenguaje publicitario excesivo.",
+      "INVALID_FORMAT": "El proveedor rechazó el formato.",
+      "OTHER": "El proveedor la rechazó."
+    },
+    "trigger": {
+      "BOOKING_CREATED": "Nueva reserva",
+      "BOOKING_REMINDER": "Recordatorio de reserva",
+      "BOOKING_CANCELLED": "Reserva cancelada",
+      "ORDER_READY": "Pedido preparado",
+      "BIRTHDAY": "Cumpleaños",
+      "INACTIVE_CUSTOMER": "Cliente inactivo",
+      "REVIEW_REQUEST": "Pedir una reseña",
+      "REWARD_AVAILABLE": "Premio disponible",
+      "COUPON_EXPIRING": "Cupón a punto de caducar"
+    },
+    "onOff": {
+      "ON": "Activa",
+      "OFF": "Desactivada"
+    },
+    "opportunity": {
+      "UNCOVERED_QUESTION": "Pregunta sin respuesta en tu base",
+      "MISSING_PRODUCT": "Producto que piden y no ofreces",
+      "LOST_BOOKING": "Reserva perdida por falta de mesa",
+      "RECURRING_COMPLAINT": "Queja que se repite"
+    },
+    "audit": {
+      "CONVERSATION": "Conversaciones",
+      "CONTACT": "Contactos",
+      "ASSISTANT": "Asistente",
+      "KNOWLEDGE": "Conocimiento",
+      "CHANNEL": "Canales",
+      "INTEGRATION": "Integraciones",
+      "CAMPAIGN": "Campañas",
+      "PRIVACY": "Privacidad",
+      "SETTINGS": "Configuración"
+    }
+  },
+  "assistant": {
+    "mode": {
+      "title": "Quién responde",
+      "text": "Empieza por copiloto si quieres revisar cada respuesta.",
+      "label": "Modo general",
+      "autoPlan": "La IA automática no está incluida en tu plan.",
+      "perChannel": "Cada canal puede tener su propio modo. Cámbialo en"
+    },
+    "modeText": {
+      "HUMAN": "La IA no interviene.",
+      "COPILOT": "La IA sugiere y una persona envía.",
+      "AUTO": "La IA contesta y avisa cuando hace falta alguien."
+    },
+    "identity": {
+      "title": "Identidad",
+      "text": "Cómo se presenta a tus clientes."
+    },
+    "name": "Nombre",
+    "avatar": "Imagen (opcional)",
+    "avatarHint": "Dirección https de una imagen cuadrada.",
+    "welcome": "Mensaje de bienvenida",
+    "disclose": "Decir que es una IA",
+    "discloseHint": "Recomendado. En la Unión Europea el cliente debe saber que habla con una IA.",
+    "voice": {
+      "title": "Forma de hablar",
+      "text": "Personalidad, tono e idiomas."
+    },
+    "personality": "Personalidad",
+    "tone": "Tono",
+    "length": "Respuestas",
+    "languages": "Idiomas en los que responde",
+    "instructions": "Instrucciones propias",
+    "instructionsHint": "Escribe como si se lo explicaras a alguien nuevo en el equipo. No incluyas contraseñas ni datos de clientes.",
+    "sources": {
+      "title": "Información que puede usar",
+      "text": "Si la respuesta no está aquí, dirá que no lo sabe.",
+      "label": "Tipos de fuente",
+      "link": "Ver la base de conocimiento"
+    },
+    "actions": {
+      "title": "Acciones permitidas",
+      "text": "Lo que puede consultar o hacer en tus otros módulos.",
+      "none": "No hay ninguna acción activada.",
+      "link": "Elegir acciones en Integraciones"
+    },
+    "handoff": {
+      "title": "Cuándo avisa a una persona",
+      "text": "En estos casos deja de responder y la conversación pasa a pendiente.",
+      "label": "Situaciones"
+    },
+    "groupSize": "Grupo grande: más de",
+    "hours": {
+      "title": "Horario de la IA",
+      "text": "Fuera de este horario envía el mensaje de abajo."
+    },
+    "useBusinessHours": "Usar el horario del negocio",
+    "useBusinessHoursHint": "Se cambia en Configuración.",
+    "ownHours": "Horario propio",
+    "outOfHours": "Mensaje fuera de horario",
+    "sim": {
+      "title": "Pruébalo",
+      "text": "Usa la configuración que ves, aunque no la hayas guardado. No escribe a nadie ni cambia nada.",
+      "clear": "Empezar de nuevo",
+      "placeholder": "Escribe como si fueras un cliente",
+      "unknown": "No lo sabe y lo dice",
+      "handoff": "Avisaría a una persona: {reason}",
+      "blocked": "Intento de manipulación ignorado",
+      "noSources": "Respuesta sin fuentes ni acciones",
+      "sample": {
+        "hours": "¿Abrís los lunes?",
+        "booking": "Quería una mesa para 4",
+        "allergy": "Soy celíaco, ¿qué puedo comer?",
+        "unknown": "¿Hay parking cerca?"
+      }
+    }
+  },
+  "knowledge": {
+    "intro": "Lo que la IA sabe de tu negocio. Solo responde con lo que hay aquí.",
+    "sources": "fuentes de conocimiento",
+    "add": "Añadir información",
+    "addTitle": "¿Qué quieres añadir?",
+    "added": "Añadido. Estará disponible en cuanto se procese.",
+    "edit": "Editar información",
+    "emptyTitle": "La IA todavía no sabe nada de tu negocio",
+    "empty": "Empieza por el horario y las tres preguntas que más te hacen.",
+    "actionsFor": "Acciones de {name}",
+    "off": "Desactivada",
+    "syncedFrom": "Sincronizado desde {module}",
+    "items": {
+      "one": "{count} elemento",
+      "other": "{count} elementos"
+    },
+    "processed": "Procesado {when}",
+    "updated": "Actualizado {when}",
+    "type": "Tipo",
+    "anyType": "Todos los tipos",
+    "status": "Estado",
+    "anyStatus": "Todos los estados",
+    "title": "Título",
+    "question": "Pregunta",
+    "answer": "Respuesta",
+    "content": "Contenido",
+    "contentHint": "Frases cortas y datos concretos funcionan mejor.",
+    "url": "Dirección",
+    "urlHint": "Página pública. La leemos y la volvemos a revisar cada cierto tiempo.",
+    "file": "Archivo",
+    "fileHint": "PDF, TXT, MD o CSV de hasta 20 MB.",
+    "syncedHint": "El contenido se edita en {module} y aquí se actualiza solo.",
+    "enabled": "La IA puede usarlo",
+    "enabledHint": "Si lo desactivas se conserva, pero no se usa.",
+    "privacyHint": "No añadas datos personales: la IA podría mencionarlos a un cliente.",
+    "enable": "Activar",
+    "disable": "Desactivar",
+    "reprocess": "Volver a procesar",
+    "reprocessing": "Procesando de nuevo",
+    "deleteTitle": "¿Eliminar esta información?",
+    "deleteText": "La IA dejará de usar «{name}». No se puede deshacer.",
+    "deleted": "Eliminado",
+    "typeText": {
+      "FAQ": "Una pregunta y su respuesta.",
+      "TEXT": "Cualquier dato útil.",
+      "HOURS": "Días, horas y festivos.",
+      "POLICY": "Cancelaciones, grupos, señales.",
+      "PDF": "Cartas o dosieres con texto.",
+      "FILE": "TXT, MD o CSV.",
+      "URL": "Una página pública de tu web.",
+      "PAGES": "Tu página de skrat.me.",
+      "CATALOG": "Productos, precios y alérgenos."
+    }
+  },
+  "channel": {
+    "intro": "Por dónde te escriben tus clientes.",
+    "text": {
+      "WEBCHAT": "Un chat para tu web, tu página de skrat.me o tus QR.",
+      "WHATSAPP": "Tu número de WhatsApp Business, con la API oficial de Meta.",
+      "INSTAGRAM": "Mensajes directos de tu cuenta de empresa.",
+      "MESSENGER": "Mensajes de tu página de Facebook.",
+      "TELEGRAM": "Un bot de Telegram para tu negocio."
+    },
+    "since": "Conectado desde el {date}",
+    "nextRetry": "Próximo intento {when}",
+    "error": {
+      "PROVIDER_UNAVAILABLE": "El proveedor no responde. Lo seguimos intentando; no hace falta que hagas nada.",
+      "CREDENTIALS_EXPIRED": "El permiso ha caducado. Vuelve a conectar la cuenta.",
+      "NUMBER_RESTRICTED": "Meta ha limitado este número. Revisa tu cuenta de WhatsApp Business."
+    },
+    "connect": "Conectar",
+    "reconnect": "Reconectar",
+    "disconnect": "Desconectar",
+    "configure": "Configurar",
+    "customize": "Diseño e instalación",
+    "connectTitle": "Conectar {channel}",
+    "steps": {
+      "WEBCHAT": {
+        "1": "Activamos el chat de tu negocio.",
+        "2": "Eliges colores y textos.",
+        "3": "Pegas una línea en tu web."
+      },
+      "WHATSAPP": {
+        "1": "Entras con tu cuenta de Meta en su propia página. Nunca vemos tu contraseña.",
+        "2": "Eliges el número. No puede estar en uso en la app normal de WhatsApp.",
+        "3": "Meta revisa los datos y el canal queda conectado."
+      }
+    },
+    "simulatedNote": "Estás en la demo: la conexión es simulada y no se contacta con ningún proveedor.",
+    "disconnectTitle": "¿Desconectar {channel}?",
+    "disconnectText": "Dejarás de recibir mensajes por aquí. Las conversaciones anteriores se conservan.",
+    "displayName": "Nombre visible",
+    "displayNameWhatsapp": "Meta tiene que aprobar el cambio.",
+    "aiMode": "Quién responde en este canal",
+    "aiModeHint": "Se aplica a las conversaciones nuevas.",
+    "inherit": "Igual que el modo general",
+    "welcome": "Mensaje de bienvenida",
+    "useBusinessHours": "Usar el horario del negocio",
+    "hours": "Horario de este canal",
+    "wa": {
+      "title": "Cómo funciona WhatsApp",
+      "link": "Ver plantillas",
+      "window": {
+        "title": "24 horas para responder",
+        "text": "Cada mensaje del cliente abre un plazo de 24 horas para contestar con libertad."
+      },
+      "templates": {
+        "title": "Después, plantillas",
+        "text": "Pasado ese plazo solo se pueden enviar mensajes que Meta haya aprobado."
+      },
+      "consent": {
+        "title": "Consentimiento",
+        "text": "Las promociones solo llegan a quien las haya aceptado."
+      },
+      "costs": {
+        "title": "Costes del proveedor",
+        "text": "Meta cobra por determinados mensajes según el país y el tipo. Es un coste aparte de tu plan."
+      }
+    }
+  },
+  "widget": {
+    "pageTitle": "Chat web",
+    "look": {
+      "title": "Aspecto"
+    },
+    "texts": {
+      "title": "Textos"
+    },
+    "behaviour": {
+      "title": "Funcionamiento"
+    },
+    "install": {
+      "title": "Instalación"
+    },
+    "name": "Título del chat",
+    "position": "Posición",
+    "positions": {
+      "RIGHT": "Abajo a la derecha",
+      "LEFT": "Abajo a la izquierda"
+    },
+    "primary": "Color principal",
+    "textColor": "Color del texto",
+    "logo": "Logo (opcional)",
+    "contrast": "Con estos dos colores cuesta leer el texto. Elige más contraste.",
+    "greeting": "Saludo ({language})",
+    "defaultLanguage": "Idioma por defecto",
+    "questions": "Preguntas sugeridas",
+    "questionsHint": "Una por línea. Se muestran las cinco primeras.",
+    "quickActions": "Botones rápidos",
+    "actions": {
+      "BOOK": "Reservar",
+      "MENU": "Ver carta",
+      "HUMAN": "Hablar con una persona"
+    },
+    "bookUrl": "Enlace para reservar",
+    "menuUrl": "Enlace a la carta",
+    "showHours": "Mostrar el horario de hoy",
+    "allowHandoff": "Permitir pedir una persona",
+    "privacyUrl": "Tu política de privacidad",
+    "installText": "Pega esta línea antes de cerrar la etiqueta body de tu web.",
+    "keyPublic": "Esta clave es pública: identifica tu chat, pero no da acceso a tu cuenta.",
+    "domains": "Webs donde puede aparecer",
+    "domainsHint": "Un dominio por línea. Vacío: solo en tus páginas de skrat.me.",
+    "pagesHint": "En Pages y QR el chat se activa desde cada módulo cuando la integración esté disponible allí.",
+    "preview": "Vista previa",
+    "previewHint": "Es el chat real sin conexión: lo que escribas no se envía.",
+    "desktop": "Ordenador",
+    "mobile": "Móvil",
+    "notConnected": "El chat todavía no está activo."
+  },
+  "integrations": {
+    "intro": "Conecta tus módulos y elige qué puede consultar o hacer el asistente en cada uno.",
+    "enabled": "{on} de {total} acciones activadas",
+    "runs": {
+      "one": "{count} uso en 30 días",
+      "other": "{count} usos en 30 días"
+    },
+    "discover": "Descubrir {module}",
+    "active": "Integración activa",
+    "activeHint": "Si la desactivas, el asistente deja de usar este módulo.",
+    "actions": "Acciones",
+    "kindText": {
+      "READ": "Solo lee datos.",
+      "WRITE": "Crea o cambia datos.",
+      "SENSITIVE": "Afecta a datos personales, dinero o una reserva existente."
+    },
+    "confirm": "Pedir confirmación a una persona",
+    "alwaysConfirm": "Siempre pide confirmación e identidad verificada",
+    "serverHint": "El servidor comprueba en cada uso la identidad del cliente, los permisos y la disponibilidad.",
+    "history": "Últimos usos",
+    "noHistory": "Todavía no se ha usado.",
+    "see": "Ver"
+  },
+  "modules": {
+    "BOOKING": {
+      "name": "Booking",
+      "text": "Consultar huecos, crear reservas y proponer cambios.",
+      "upsell": "Con Booking, tus clientes podrían reservar desde el chat."
+    },
+    "MENU": {
+      "name": "Menu",
+      "text": "Responder sobre platos, precios y alérgenos registrados.",
+      "upsell": "Con Menu, la IA respondería con tu carta al día."
+    },
+    "PAGES": {
+      "name": "Pages",
+      "text": "Usar los datos de contacto y servicios de tu página.",
+      "upsell": "Con Pages tendrías una web con el chat ya integrado."
+    },
+    "POS": {
+      "name": "TPV",
+      "text": "Decir en qué punto está un pedido.",
+      "upsell": "Con TPV, el chat podría informar del estado de un pedido."
+    },
+    "ASSIST": {
+      "name": "Assist",
+      "text": "Avisar al equipo de sala o recepción.",
+      "upsell": "Con Assist, una petición del chat llegaría al móvil del equipo."
+    },
+    "CRM": {
+      "name": "CRM",
+      "text": "Reconocer al cliente y guardar el historial.",
+      "upsell": "Con CRM verías quién te escribe y qué ha comprado."
+    },
+    "LOYALTY": {
+      "name": "Loyalty",
+      "text": "Consultar puntos y premios.",
+      "upsell": "Con Loyalty, tus clientes consultarían sus puntos por chat."
+    },
+    "MARKETING": {
+      "name": "Marketing",
+      "text": "Usar tus segmentos y automatizaciones.",
+      "upsell": "Con Marketing podrías enviar campañas a tus segmentos."
+    },
+    "BILLING": {
+      "name": "Billing",
+      "text": "Consultar facturas del cliente, con confirmación.",
+      "upsell": "Con Billing podrías resolver dudas sobre facturas desde el chat."
+    }
+  },
+  "campaigns": {
+    "title": "Envíos",
+    "intro": "Los segmentos y las campañas se definen en Marketing. Aquí eliges el canal, envías y ves el resultado.",
+    "notInPlan": "Los envíos a segmentos no están incluidos en tu plan.",
+    "new": "Nuevo envío",
+    "status": "Estado",
+    "anyStatus": "Todos los estados",
+    "emptyTitle": "Aún no hay envíos",
+    "empty": "Crea uno para escribir a un segmento de clientes que haya dado su consentimiento.",
+    "name": "Nombre",
+    "segment": "Segmento",
+    "segmentHint": "Los segmentos se crean en Marketing.",
+    "templateHint": "Solo aparecen las aprobadas.",
+    "needSegment": "No hay ningún segmento. Créalo antes en Marketing.",
+    "needTemplate": "No hay ninguna plantilla aprobada.",
+    "sampleReward": "Postre de la casa",
+    "preview": "Así lo verá un cliente",
+    "valid": "{count} de {total} pueden recibirlo",
+    "cost": "Coste estimado del proveedor: {cost}.",
+    "costNote": "El importe final depende de sus tarifas.",
+    "costLabel": "Coste estimado",
+    "when": "Cuándo",
+    "draft": "Lo envío yo después",
+    "draftText": "Se guarda como borrador.",
+    "schedule": "Programar",
+    "scheduleText": "Eliges día y hora. Podrás revisarlo antes de confirmarlo.",
+    "dateTime": "Día y hora",
+    "create": "Guardar borrador",
+    "created": "Borrador guardado. Revísalo y confírmalo para enviarlo.",
+    "recipients": {
+      "one": "{count} destinatario",
+      "other": "{count} destinatarios"
+    },
+    "scheduledFor": "Para el {date}",
+    "sentOn": "Enviado el {date}",
+    "createdOn": "Creado el {date}",
+    "sent": "Enviados",
+    "delivered": "Entregados",
+    "read": "Leídos",
+    "replied": "Respondieron",
+    "failed": "Fallidos",
+    "optedOut": "Bajas",
+    "detail": "Ver detalle",
+    "action": {
+      "SCHEDULE": "Confirmar programación",
+      "SEND_NOW": "Enviar ahora",
+      "PAUSE": "Pausar",
+      "RESUME": "Reanudar",
+      "CANCEL": "Cancelar envío"
+    },
+    "confirmSend": "¿Confirmar el envío?",
+    "confirmSendText": "Lo recibirán {count} personas. Coste estimado del proveedor: {cost}.",
+    "confirmCancel": "¿Cancelar el envío?",
+    "confirmCancelText": "No se puede reanudar. Los mensajes ya enviados no se pueden retirar.",
+    "deliveries": "Mensajes",
+    "noDeliveries": "Todavía no se ha enviado ninguno.",
+    "retryText": {
+      "one": "{count} mensaje fallido se puede volver a intentar.",
+      "other": "{count} mensajes fallidos se pueden volver a intentar."
+    },
+    "retried": "Reintento en marcha"
+  },
+  "automations": {
+    "title": "Automatizaciones",
+    "OPERATIONAL": {
+      "title": "Avisos operativos",
+      "text": "Informan de una reserva o un pedido. No son publicidad."
+    },
+    "COMMERCIAL": {
+      "title": "Mensajes comerciales",
+      "text": "Solo llegan a quien ha dado su consentimiento."
+    },
+    "enabled": "Automatización activa",
+    "consentHint": "Antes de cada envío se comprueba el consentimiento del cliente en ese canal.",
+    "pickTemplate": "Elige una plantilla",
+    "noTemplate": "Sin plantilla",
+    "when": "Cuándo se envía",
+    "immediately": "En el momento",
+    "before": "{count} h antes",
+    "after": "{count} h después",
+    "sent": {
+      "one": "{count} enviado en 30 días",
+      "other": "{count} enviados en 30 días"
+    },
+    "failed": {
+      "one": "{count} fallido",
+      "other": "{count} fallidos"
+    }
+  },
+  "templates": {
+    "title": "Plantillas",
+    "intro": "Mensajes que el proveedor revisa antes de poder usarlos.",
+    "new": "Nueva plantilla",
+    "emptyTitle": "Aún no hay plantillas",
+    "empty": "Crea la primera para confirmar reservas o enviar campañas.",
+    "name": "Nombre",
+    "category": "Tipo de mensaje",
+    "categoryText": {
+      "OPERATIONAL": "Sobre una reserva, un pedido o una consulta.",
+      "COMMERCIAL": "Promociones y novedades. Exige consentimiento."
+    },
+    "body": "Mensaje",
+    "insert": "Insertar un dato",
+    "review": "El proveedor suele tardar entre unos minutos y un día en revisarla.",
+    "submit": "Enviar a revisión",
+    "created": "Plantilla enviada a revisión",
+    "delete": "Eliminar {name}",
+    "deleteTitle": "¿Eliminar la plantilla?",
+    "deleteText": "«{name}» dejará de estar disponible."
+  },
+  "stats": {
+    "conversations": "Conversaciones",
+    "messages": "Mensajes",
+    "aiResolvedRate": "Resueltas por IA",
+    "handoffs": "Pasaron a una persona",
+    "unresolved": "Sin resolver",
+    "bookings": "Reservas generadas",
+    "volume": "Conversaciones por fecha",
+    "resolution": "Quién las atendió",
+    "byAi": "IA",
+    "byTeam": "Equipo",
+    "times": "Tiempos medios",
+    "firstResponse": "Primera respuesta",
+    "aiTime": "Respuesta de la IA",
+    "humanTime": "Respuesta del equipo",
+    "resolutionTime": "Hasta resolver",
+    "actions": "Acciones de la IA",
+    "action": "Acción",
+    "executions": "Usos",
+    "errors": "Errores",
+    "topics": "De qué hablan",
+    "campaigns": "Envíos",
+    "aiUsage": "Consumo de IA",
+    "aiUsageHint": "El coste es una estimación, no una factura.",
+    "credits": "Créditos",
+    "inputTokens": "Tokens de entrada",
+    "outputTokens": "Tokens de salida",
+    "estimatedCost": "Coste estimado",
+    "opportunities": "Oportunidades",
+    "opportunitiesHint": "Lo que tus clientes piden y no encuentran. Estos ejemplos enseñan cómo se verá.",
+    "soon": "Próximamente",
+    "occurrences": {
+      "one": "{count} vez",
+      "other": "{count} veces"
+    },
+    "emptyTitle": "Sin datos en este periodo",
+    "empty": "Prueba con otras fechas o con otro canal."
+  },
+  "settings": {
+    "tabs": {
+      "general": "General",
+      "quick": "Respuestas rápidas",
+      "privacy": "Privacidad",
+      "usage": "Consumo",
+      "audit": "Actividad"
+    },
+    "hours": {
+      "title": "Horario de atención",
+      "text": "Lo usan los canales y la IA si no tienen uno propio."
+    },
+    "businessHours": "Días y horas",
+    "timezone": "Zona horaria: {zone}",
+    "routing": {
+      "title": "Reparto",
+      "text": "Qué pasa con las conversaciones nuevas y las que se quedan sin respuesta."
+    },
+    "autoAssign": "Repartir entre el equipo disponible",
+    "autoAssignHint": "Cada conversación nueva se asigna a quien tenga menos.",
+    "autoClose": "Cerrar sin actividad tras (horas)",
+    "autoCloseHint": "0 para no cerrarlas nunca.",
+    "retention": {
+      "title": "Cuánto se guarda",
+      "text": "Pasado este tiempo los mensajes se borran solos."
+    },
+    "retentionMonths": "Mensajes (meses)",
+    "attachmentMonths": "Archivos (meses)",
+    "protection": {
+      "title": "Protección de datos",
+      "text": "Qué llega a la IA."
+    },
+    "redact": "Ocultar datos sensibles a la IA",
+    "redactHint": "Tarjetas, documentos de identidad y cuentas se tapan antes de procesar el mensaje.",
+    "training": "Permitir usar conversaciones para mejorar el servicio",
+    "trainingHint": "Desactivado por defecto.",
+    "rights": {
+      "title": "Derechos de tus clientes",
+      "text": "Si alguien pide ver o borrar sus datos.",
+      "how": "Abre una conversación suya: al final de la ficha del cliente puedes exportarlos o eliminarlos."
+    },
+    "limits": {
+      "title": "Límites de tu plan",
+      "text": "Lo que llevas usado."
+    },
+    "period": "Del {from} al {to}",
+    "costs": {
+      "title": "De dónde viene cada coste",
+      "text": "Tu plan, la IA y el proveedor de mensajería se cuentan por separado."
+    },
+    "cost": {
+      "CONNECT": {
+        "title": "Uso de Connect",
+        "text": "Canales, equipo y conversaciones."
+      },
+      "AI": {
+        "title": "Inteligencia artificial",
+        "text": "Respuestas, sugerencias y resúmenes."
+      },
+      "PROVIDER": {
+        "title": "Proveedor de mensajería",
+        "text": "Lo que cobra Meta por mensajes de WhatsApp."
+      }
+    },
+    "inPlan": "Según tu plan",
+    "unit": {
+      "CREDIT": {
+        "one": "{count} crédito",
+        "other": "{count} créditos"
+      },
+      "TEMPLATE_MESSAGE": {
+        "one": "{count} plantilla enviada",
+        "other": "{count} plantillas enviadas"
+      }
+    },
+    "estimated": "Importe estimado",
+    "quick": {
+      "text": "Escribe / en una conversación para usarlas.",
+      "add": "Nueva respuesta",
+      "edit": "Editar respuesta",
+      "emptyTitle": "Aún no hay respuestas rápidas",
+      "empty": "Guarda las frases que repites cada día.",
+      "shortcut": "Atajo",
+      "shortcutHint": "Una palabra sin espacios. Por ejemplo: horario",
+      "message": "Mensaje",
+      "deleteTitle": "¿Eliminar esta respuesta?"
+    },
+    "audit": {
+      "text": "Quién ha cambiado qué. No se puede editar ni borrar.",
+      "category": "Área",
+      "any": "Todas las áreas",
+      "when": "Cuándo",
+      "who": "Quién",
+      "what": "Qué",
+      "system": "Sistema",
+      "emptyTitle": "Sin actividad",
+      "empty": "Los cambios que haga tu equipo aparecerán aquí."
+    }
+  },
+  "auditAction": {
+    "conversation_closed": "Cerró una conversación",
+    "conversation_reopened": "Reabrió una conversación",
+    "conversation_assigned": "Asignó una conversación",
+    "conversation_ai_mode_changed": "Cambió el modo de la IA",
+    "action_approved": "Confirmó una acción sensible",
+    "action_rejected": "Rechazó una acción sensible",
+    "assistant_updated": "Cambió el asistente",
+    "contact_linked": "Vinculó un contacto con CRM",
+    "contact_unlinked": "Desvinculó un contacto",
+    "contact_export_requested": "Pidió exportar los datos de un contacto",
+    "contact_erasure_requested": "Eliminó los datos de un contacto",
+    "consent_granted": "Anotó un consentimiento",
+    "consent_denied": "Anotó una negativa",
+    "knowledge_created": "Añadió información",
+    "knowledge_updated": "Editó información",
+    "knowledge_deleted": "Eliminó información",
+    "channel_updated": "Cambió un canal",
+    "channel_connected": "Conectó un canal",
+    "channel_connect_requested": "Inició la conexión de un canal",
+    "channel_disconnected": "Desconectó un canal",
+    "widget_updated": "Cambió el chat web",
+    "integration_updated": "Cambió una integración",
+    "template_created": "Envió una plantilla a revisión",
+    "campaign_created": "Creó un envío",
+    "campaign_schedule": "Confirmó un envío",
+    "campaign_pause": "Pausó un envío",
+    "campaign_resume": "Reanudó un envío",
+    "campaign_cancel": "Canceló un envío",
+    "campaign_retried": "Reintentó mensajes fallidos",
+    "automation_updated": "Cambió una automatización",
+    "settings_updated": "Cambió la configuración"
+  }
+}

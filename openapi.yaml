@@ -1,0 +1,6141 @@
+# Generado por scripts/build-openapi.mjs desde scripts/openapi/spec.mjs. No editar a mano: edita spec.mjs y ejecuta `npm run openapi`.
+openapi: "3.1.0"
+info:
+  title: skrat.me Connect API
+  version: "1.0.0"
+  description: |-
+    Contrato del centro de comunicaciones, obtenido del frontend de connect.skrat.me.
+
+    Convenciones:
+    - Privado: rutas /connect, con Authorization Bearer (sesión única de skrat.me) y X-Organization-Id. El permiso de cada operación está en x-permission.
+    - Público: rutas /public/connect, sin sesión del negocio, con límite de peticiones y control de origen. Son otro cliente y otra superficie: nunca devuelven datos internos.
+    - Concurrencia: las escrituras llevan version; si no es la actual, 409 VERSION_CONFLICT con details.currentVersion.
+    - Idempotencia: Idempotency-Key en todo lo que crea, envía o reintenta. Misma clave con otro cuerpo, 409 IDEMPOTENCY_CONFLICT.
+    - Listas: page y size, salvo conversaciones y mensajes, que usan cursor porque cambian en vivo.
+    - Errores: ErrorResponse. La interfaz traduce por code; message es para diagnóstico.
+    - Importes en céntimos, fechas en UTC (ISO 8601) y horarios en la zona del negocio.
+    - Tiempo real: el navegador recibe por SSE y ordena por REST. Los eventos de cada stream están en x-sse-events.
+    - El backend decide siempre: identidad, permisos, consentimiento, disponibilidad y ejecución. La interfaz solo los explica.
+    - Los límites salen de los entitlements de la suscripción común; aquí no se fija ninguno ni ningún precio.
+    - x-external-operations cita lo que el navegador pide a otros módulos.
+servers:
+  - url: "https://api.skrat.me/v1"
+    description: "Producción"
+security:
+  - bearerAuth: []
+tags:
+  - name: Contexto
+    description: "Sesión, organización y plan"
+  - name: Conversaciones
+    description: Bandeja, mensajes, notas y archivos
+  - name: Contactos
+    description: "Ficha, vínculo con CRM, consentimiento y RGPD"
+  - name: Asistente
+    description: "Configuración y pruebas"
+  - name: Conocimiento
+    description: Fuentes que usa el asistente
+  - name: Canales
+    description: Canales y widget
+  - name: Integraciones
+    description: "Acciones sobre otros módulos"
+  - name: "Envíos y automatizaciones"
+    description: "Plantillas, envíos y automatizaciones"
+  - name: "Estadísticas"
+    description: Datos agregados
+  - name: "Configuración"
+    description: Ajustes, consumo y registro
+  - name: Tiempo real
+    description: Eventos del panel
+  - name: "Widget público"
+    description: Lo que usa el widget en la web del negocio
+paths:
+  "/connect/context":
+    get:
+      operationId: contextGet
+      tags: [Contexto]
+      summary: "Organización, permisos, plan y consumo"
+      description: "Primera llamada de cada página. Basta con tener sesión; el resto exige el permiso de x-permission."
+      x-service: ContextService.get
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Context"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/team":
+    get:
+      operationId: contextTeam
+      tags: [Contexto]
+      summary: Personas a las que se puede asignar
+      x-service: ContextService.team
+      x-permission: connect.read
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/TeamMember"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/conversations":
+    get:
+      operationId: conversationList
+      tags: [Conversaciones]
+      summary: Lista con filtros y contadores
+      description: "Orden: actividad más reciente primero. Se pagina con cursor porque la lista cambia en vivo."
+      x-service: ConversationService.list
+      x-permission: connect.read
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+        - name: status
+          in: query
+          schema:
+            "$ref": "#/components/schemas/ConversationStatus"
+        - name: channel
+          in: query
+          schema:
+            "$ref": "#/components/schemas/Channel"
+        - name: assignee
+          in: query
+          schema:
+            type: string
+          description: me, none o el id de una persona.
+        - name: mode
+          in: query
+          schema:
+            "$ref": "#/components/schemas/AiMode"
+        - name: tag
+          in: query
+          schema:
+            type: string
+        - name: unread
+          in: query
+          schema:
+            type: boolean
+        - name: needsHuman
+          in: query
+          schema:
+            type: boolean
+        - name: contactId
+          in: query
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/Establishment"
+        - name: q
+          in: query
+          schema:
+            type: string
+            maxLength: 120
+          description: "Nombre, teléfono o texto de los mensajes."
+        - name: cursor
+          in: query
+          schema:
+            type: string
+          description: "nextCursor de la página anterior."
+        - name: size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 25
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ConversationPage"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/conversations/{id}":
+    get:
+      operationId: conversationGet
+      tags: [Conversaciones]
+      summary: "Una conversación"
+      x-service: ConversationService.get
+      x-permission: connect.read
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Conversation"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "500":
+          "$ref": "#/components/responses/Internal"
+    patch:
+      operationId: conversationUpdate
+      tags: [Conversaciones]
+      summary: Cambia el modo de IA o las etiquetas
+      description: "AUTO exige la función connect.ai.auto (402) y quita la marca de atención humana."
+      x-service: ConversationService.update
+      x-permission: connect.reply
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ConversationUpdate"
+            example:
+              aiMode: COPILOT
+              version: 7
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Conversation"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "402":
+          "$ref": "#/components/responses/PlanLimit"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/conversations/{id}/assignment":
+    post:
+      operationId: conversationAssign
+      tags: [Conversaciones]
+      summary: Asigna, transfiere o libera
+      description: Al asignar a una persona, AUTO pasa a COPILOT.
+      x-service: ConversationService.assign
+      x-permission: connect.assign
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/AssignmentInput"
+            example:
+              assigneeId: u_marcos
+              note: Pide mesa en terraza
+              version: 7
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Conversation"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/conversations/{id}/status":
+    post:
+      operationId: conversationSetStatus
+      tags: [Conversaciones]
+      summary: Cierra o reabre
+      x-service: ConversationService.setStatus
+      x-permission: connect.reply
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/StatusInput"
+            example:
+              status: CLOSED
+              version: 7
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Conversation"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/conversations/{id}/read":
+    post:
+      operationId: conversationMarkRead
+      tags: [Conversaciones]
+      summary: "Marca como leída"
+      description: "Idempotente. Solo cuenta hasta lastMessageId: lo que llegue después sigue sin leer."
+      x-service: ConversationService.markRead
+      x-permission: connect.read
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ReadInput"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Conversation"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/conversations/{id}/summary":
+    post:
+      operationId: conversationSummarize
+      tags: [Conversaciones]
+      summary: Resume con IA
+      description: "Consume créditos de IA. Sin mensajes del cliente: 409 NOTHING_TO_SUMMARIZE."
+      x-service: ConversationService.summarize
+      x-permission: connect.reply
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Summary"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "402":
+          "$ref": "#/components/responses/PlanLimit"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/Internal"
+        "503":
+          "$ref": "#/components/responses/Unavailable"
+  "/connect/conversations/{id}/suggestions":
+    post:
+      operationId: conversationSuggest
+      tags: [Conversaciones]
+      summary: Propone una respuesta
+      description: "No envía nada: la persona la revisa y la edita. Consume créditos de IA."
+      x-service: ConversationService.suggest
+      x-permission: connect.reply
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Suggestion"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "402":
+          "$ref": "#/components/responses/PlanLimit"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/Internal"
+        "503":
+          "$ref": "#/components/responses/Unavailable"
+  "/connect/conversations/{id}/actions/{actionId}/decision":
+    post:
+      operationId: conversationDecideAction
+      tags: [Conversaciones]
+      summary: "Aprueba o rechaza una acción de la IA"
+      description: "El backend vuelve a comprobar identidad (409 IDENTITY_NOT_VERIFIED), permisos y disponibilidad en el módulo antes de ejecutar."
+      x-service: ConversationService.decideAction
+      x-permission: connect.reply
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: actionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/DecisionInput"
+            example:
+              decision: APPROVE
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Message"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+        "503":
+          "$ref": "#/components/responses/Unavailable"
+  "/connect/conversations/{id}/messages":
+    get:
+      operationId: messageList
+      tags: [Conversaciones]
+      summary: "Mensajes y línea de tiempo"
+      description: "Del más antiguo al más reciente."
+      x-service: MessageService.list
+      x-permission: connect.read
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/AcceptLanguage"
+        - name: before
+          in: query
+          schema:
+            type: string
+          description: "Id de mensaje: devuelve los anteriores."
+        - name: size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/MessagePage"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "500":
+          "$ref": "#/components/responses/Internal"
+    post:
+      operationId: messageSend
+      tags: [Conversaciones]
+      summary: "Envía un mensaje"
+      description: "Queda en cola (QUEUED); el avance llega por SSE. 409: WINDOW_CLOSED fuera de las 24 h sin plantilla, CONSENT_REQUIRED en plantilla comercial, CHANNEL_NOT_CONNECTED, CONVERSATION_CLOSED."
+      x-service: MessageService.send
+      x-permission: connect.reply
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/IdempotencyKey"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/MessageCreate"
+            example:
+              text: "Hola, os esperamos a las 14:30."
+              attachmentIds: []
+              clientMessageId: "0b7f4c1e-9f5e-4b7a-8a3f-3f0a7c1f2d11"
+      responses:
+        "202":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Message"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "402":
+          "$ref": "#/components/responses/PlanLimit"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/conversations/{id}/messages/{messageId}/retry":
+    post:
+      operationId: messageRetry
+      tags: [Conversaciones]
+      summary: Reintenta un mensaje fallido
+      x-service: MessageService.retry
+      x-permission: connect.reply
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: messageId
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/IdempotencyKey"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "202":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Message"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/conversations/{id}/notes":
+    get:
+      operationId: noteList
+      tags: [Conversaciones]
+      summary: Notas internas
+      description: "Nunca se envían al cliente ni al widget."
+      x-service: NoteService.list
+      x-permission: connect.read
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Note"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "500":
+          "$ref": "#/components/responses/Internal"
+    post:
+      operationId: noteCreate
+      tags: [Conversaciones]
+      summary: "Añade una nota"
+      x-service: NoteService.create
+      x-permission: connect.reply
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/IdempotencyKey"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/NoteCreate"
+      responses:
+        "201":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Note"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/conversations/{id}/notes/{noteId}":
+    delete:
+      operationId: noteRemove
+      tags: [Conversaciones]
+      summary: Elimina una nota
+      x-service: NoteService.remove
+      x-permission: connect.reply
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: noteId
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "204":
+          description: Hecho, sin contenido
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/quick-replies":
+    get:
+      operationId: quickReplyList
+      tags: [Conversaciones]
+      summary: "Respuestas rápidas"
+      x-service: QuickReplyService.list
+      x-permission: connect.read
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/QuickReply"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "500":
+          "$ref": "#/components/responses/Internal"
+    post:
+      operationId: quickReplyCreate
+      tags: [Conversaciones]
+      summary: "Crea una respuesta rápida"
+      x-service: QuickReplyService.create
+      x-permission: connect.settings
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/IdempotencyKey"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/QuickReplyInput"
+            example:
+              shortcut: horario
+              text: "Abrimos de martes a domingo, de 13:00 a 23:30."
+      responses:
+        "201":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/QuickReply"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/quick-replies/{id}":
+    put:
+      operationId: quickReplyUpdate
+      tags: [Conversaciones]
+      summary: "Cambia una respuesta rápida"
+      x-service: QuickReplyService.update
+      x-permission: connect.settings
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/QuickReplyInput"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/QuickReply"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+    delete:
+      operationId: quickReplyRemove
+      tags: [Conversaciones]
+      summary: "Elimina una respuesta rápida"
+      x-service: QuickReplyService.remove
+      x-permission: connect.settings
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "204":
+          description: Hecho, sin contenido
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/attachments":
+    post:
+      operationId: attachmentCreate
+      tags: [Conversaciones]
+      summary: Da de alta un archivo
+      description: "Después el navegador sube el contenido con PUT a uploadUrl. El backend comprueba el tipo real y lo analiza antes de dejar usarlo. Cada purpose exige además su permiso: MESSAGE connect.reply, KNOWLEDGE connect.knowledge, BRANDING connect.channels."
+      x-service: AttachmentService.create
+      x-permission: connect.read
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/IdempotencyKey"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/AttachmentCreate"
+            example:
+              purpose: MESSAGE
+              fileName: menu-grupos.pdf
+              contentType: application/pdf
+              sizeBytes: 184320
+      responses:
+        "201":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Attachment"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "413":
+          "$ref": "#/components/responses/TooLarge"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/contacts/{id}":
+    get:
+      operationId: contactGet
+      tags: [Contactos]
+      summary: Ficha del contacto
+      description: "Reservas, pedidos y puntos los lee el backend de cada módulo, solo si está activo y el contacto está vinculado."
+      x-service: ContactService.get
+      x-permission: connect.read
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Contact"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "500":
+          "$ref": "#/components/responses/Internal"
+    patch:
+      operationId: contactUpdate
+      tags: [Contactos]
+      summary: Corrige los datos
+      x-service: ContactService.update
+      x-permission: connect.contacts
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ContactUpdate"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Contact"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/crm-customers":
+    get:
+      operationId: contactSearchCrm
+      tags: [Contactos]
+      summary: Busca clientes en CRM
+      x-service: ContactService.searchCrm
+      x-permission: connect.contacts
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+        - name: q
+          in: query
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 80
+          required: true
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/CrmCustomer"
+                    maxItems: 8
+                required: [items]
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/contacts/{id}/crm-link":
+    put:
+      operationId: contactLink
+      tags: [Contactos]
+      summary: Vincula con un cliente del CRM
+      description: Siempre lo decide una persona o una prueba verificada. 409 IDENTITY_NOT_VERIFIED si la prueba no coincide.
+      x-service: ContactService.link
+      x-permission: connect.contacts
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CrmLinkInput"
+            example:
+              customerId: crm_carmen
+              evidence: VERIFIED_PHONE
+              version: 1
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Contact"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+    delete:
+      operationId: contactUnlink
+      tags: [Contactos]
+      summary: "Deshace el vínculo"
+      x-service: ContactService.unlink
+      x-permission: connect.contacts
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Contact"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/contacts/{id}/consents/{channel}":
+    put:
+      operationId: contactSetConsent
+      tags: [Contactos]
+      summary: Registra o retira el consentimiento
+      x-service: ContactService.setConsent
+      x-permission: connect.contacts
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: channel
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [WHATSAPP, EMAIL, SMS]
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ConsentInput"
+            example:
+              status: GRANTED
+              source: IN_PERSON
+              evidence: Hoja firmada el 3 de marzo
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Contact"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/contacts/{id}/exports":
+    post:
+      operationId: contactRequestExport
+      tags: [Contactos]
+      summary: "Pide la exportación de datos (RGPD)"
+      x-service: ContactService.requestExport
+      x-permission: connect.settings
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/IdempotencyKey"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "202":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/PrivacyJob"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/contacts/{id}/erasures":
+    post:
+      operationId: contactRequestErasure
+      tags: [Contactos]
+      summary: "Pide la supresión de datos (RGPD)"
+      description: No se puede deshacer. Conserva solo lo que la ley obliga a guardar.
+      x-service: ContactService.requestErasure
+      x-permission: connect.settings
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/IdempotencyKey"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ErasureInput"
+      responses:
+        "202":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/PrivacyJob"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/assistant":
+    get:
+      operationId: assistantGet
+      tags: [Asistente]
+      summary: "Configuración"
+      x-service: AssistantService.get
+      x-permission: connect.read
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Assistant"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "500":
+          "$ref": "#/components/responses/Internal"
+    put:
+      operationId: assistantSave
+      tags: [Asistente]
+      summary: "Guarda la configuración"
+      x-service: AssistantService.save
+      x-permission: connect.assistant
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/AssistantInput"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Assistant"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "402":
+          "$ref": "#/components/responses/PlanLimit"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/assistant/simulations":
+    post:
+      operationId: assistantSimulate
+      tags: [Asistente]
+      summary: Prueba sin guardar
+      description: No crea conversaciones ni ejecuta acciones. El proveedor, el modelo y el prompt final no salen del backend.
+      x-service: AssistantService.simulate
+      x-permission: connect.assistant
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/SimulationInput"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SimulationResult"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "402":
+          "$ref": "#/components/responses/PlanLimit"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+        "503":
+          "$ref": "#/components/responses/Unavailable"
+  "/connect/knowledge-sources":
+    get:
+      operationId: knowledgeList
+      tags: [Conocimiento]
+      summary: Fuentes
+      x-service: KnowledgeService.list
+      x-permission: connect.read
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [FAQ, TEXT, HOURS, POLICY, PDF, FILE, URL, PAGES, CATALOG]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [QUEUED, PROCESSING, READY, ERROR]
+        - name: q
+          in: query
+          schema:
+            type: string
+            maxLength: 120
+        - "$ref": "#/components/parameters/Page"
+        - "$ref": "#/components/parameters/Size"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - "$ref": "#/components/schemas/PageMeta"
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          "$ref": "#/components/schemas/KnowledgeSource"
+                    required: [items]
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "500":
+          "$ref": "#/components/responses/Internal"
+    post:
+      operationId: knowledgeCreate
+      tags: [Conocimiento]
+      summary: "Añade una fuente"
+      description: "Se procesa en segundo plano. Las URL se descargan desde el backend con protección SSRF. 409 MODULE_REQUIRED si falta el módulo de origen."
+      x-service: KnowledgeService.create
+      x-permission: connect.knowledge
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/IdempotencyKey"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/KnowledgeSourceCreate"
+            example:
+              type: FAQ
+              title: Mascotas
+              question: "¿Admitís perros?"
+              content: "Sí, en la terraza."
+              enabled: true
+      responses:
+        "201":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/KnowledgeSource"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "402":
+          "$ref": "#/components/responses/PlanLimit"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/knowledge-sources/{id}":
+    put:
+      operationId: knowledgeUpdate
+      tags: [Conocimiento]
+      summary: Cambia una fuente
+      description: Los campos ausentes no cambian. Si cambia el contenido, se vuelve a procesar.
+      x-service: KnowledgeService.update
+      x-permission: connect.knowledge
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/KnowledgeSourceUpdate"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/KnowledgeSource"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+    delete:
+      operationId: knowledgeRemove
+      tags: [Conocimiento]
+      summary: Elimina una fuente
+      x-service: KnowledgeService.remove
+      x-permission: connect.knowledge
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "204":
+          description: Hecho, sin contenido
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/knowledge-sources/{id}/reprocess":
+    post:
+      operationId: knowledgeReprocess
+      tags: [Conocimiento]
+      summary: Vuelve a procesar
+      x-service: KnowledgeService.reprocess
+      x-permission: connect.knowledge
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/IdempotencyKey"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "202":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/KnowledgeSource"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/channels":
+    get:
+      operationId: channelList
+      tags: [Canales]
+      summary: Canales y su estado
+      x-service: ChannelService.list
+      x-permission: connect.read
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/ChannelConfig"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/channels/{code}":
+    put:
+      operationId: channelSave
+      tags: [Canales]
+      summary: "Guarda la configuración"
+      x-service: ChannelService.save
+      x-permission: connect.channels
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: code
+          in: path
+          required: true
+          schema:
+            "$ref": "#/components/schemas/Channel"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ChannelUpdate"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ChannelConfig"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "402":
+          "$ref": "#/components/responses/PlanLimit"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/channels/{code}/connect":
+    post:
+      operationId: channelConnect
+      tags: [Canales]
+      summary: "Empieza la conexión"
+      description: "Pasa a CONNECTING; el resultado llega por SSE. 409 CHANNEL_NOT_AVAILABLE en los canales futuros."
+      x-service: ChannelService.connect
+      x-permission: connect.channels
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: code
+          in: path
+          required: true
+          schema:
+            "$ref": "#/components/schemas/Channel"
+        - "$ref": "#/components/parameters/IdempotencyKey"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "202":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ChannelConnection"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "402":
+          "$ref": "#/components/responses/PlanLimit"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/channels/{code}/disconnect":
+    post:
+      operationId: channelDisconnect
+      tags: [Canales]
+      summary: Desconecta
+      description: Revoca las credenciales en el backend. Las conversaciones se conservan.
+      x-service: ChannelService.disconnect
+      x-permission: connect.channels
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: code
+          in: path
+          required: true
+          schema:
+            "$ref": "#/components/schemas/Channel"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ChannelConfig"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/widget":
+    get:
+      operationId: widgetGet
+      tags: [Canales]
+      summary: "Configuración del widget"
+      x-service: WidgetService.get
+      x-permission: connect.read
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Widget"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "500":
+          "$ref": "#/components/responses/Internal"
+    put:
+      operationId: widgetSave
+      tags: [Canales]
+      summary: Guarda el widget
+      description: widgetKey no se puede cambiar.
+      x-service: WidgetService.save
+      x-permission: connect.channels
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/WidgetInput"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Widget"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/integrations":
+    get:
+      operationId: integrationList
+      tags: [Integraciones]
+      summary: "Módulos y acciones permitidas"
+      x-service: IntegrationService.list
+      x-permission: connect.read
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Integration"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/integrations/{module}":
+    put:
+      operationId: integrationSave
+      tags: [Integraciones]
+      summary: "Activa el módulo y elige sus acciones"
+      description: "409 MODULE_REQUIRED si no está contratado."
+      x-service: IntegrationService.save
+      x-permission: connect.integrations
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: module
+          in: path
+          required: true
+          schema:
+            "$ref": "#/components/schemas/Module"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/IntegrationInput"
+            example:
+              active: true
+              actions:
+                - code: booking.availability.read
+                  enabled: true
+                  requiresConfirmation: false
+              version: 1
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Integration"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/integrations/{module}/executions":
+    get:
+      operationId: integrationExecutions
+      tags: [Integraciones]
+      summary: "Últimas ejecuciones"
+      x-service: IntegrationService.executions
+      x-permission: connect.read
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: module
+          in: path
+          required: true
+          schema:
+            "$ref": "#/components/schemas/Module"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+        - "$ref": "#/components/parameters/Page"
+        - "$ref": "#/components/parameters/Size"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - "$ref": "#/components/schemas/PageMeta"
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          "$ref": "#/components/schemas/Execution"
+                    required: [items]
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/message-templates":
+    get:
+      operationId: templateList
+      tags: ["Envíos y automatizaciones"]
+      summary: Plantillas
+      x-service: TemplateService.list
+      x-permission: connect.read
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+        - name: channel
+          in: query
+          schema:
+            "$ref": "#/components/schemas/Channel"
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [DRAFT, IN_REVIEW, APPROVED, REJECTED, PAUSED]
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/MessageTemplate"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "500":
+          "$ref": "#/components/responses/Internal"
+    post:
+      operationId: templateCreate
+      tags: ["Envíos y automatizaciones"]
+      summary: "Crea una plantilla y la envía a revisión"
+      x-service: TemplateService.create
+      x-permission: connect.campaigns
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/IdempotencyKey"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/MessageTemplateCreate"
+            example:
+              name: Recordatorio
+              channel: WHATSAPP
+              category: OPERATIONAL
+              language: es
+              body: Hola, {{first_name}}. Te esperamos el {{booking_date}}.
+      responses:
+        "201":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/MessageTemplate"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/message-templates/{id}":
+    delete:
+      operationId: templateRemove
+      tags: ["Envíos y automatizaciones"]
+      summary: Elimina una plantilla
+      description: "409 TEMPLATE_IN_USE si la usa una automatización o un envío pendiente."
+      x-service: TemplateService.remove
+      x-permission: connect.campaigns
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "204":
+          description: Hecho, sin contenido
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/campaigns":
+    get:
+      operationId: campaignList
+      tags: ["Envíos y automatizaciones"]
+      summary: "Envíos"
+      x-service: CampaignService.list
+      x-permission: connect.read
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [DRAFT, SCHEDULED, SENDING, PAUSED, COMPLETED, CANCELLED, FAILED]
+        - "$ref": "#/components/parameters/Establishment"
+        - "$ref": "#/components/parameters/Page"
+        - "$ref": "#/components/parameters/Size"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - "$ref": "#/components/schemas/PageMeta"
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          "$ref": "#/components/schemas/Campaign"
+                    required: [items]
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "500":
+          "$ref": "#/components/responses/Internal"
+    post:
+      operationId: campaignCreate
+      tags: ["Envíos y automatizaciones"]
+      summary: "Prepara un envío"
+      description: "Nace en DRAFT: no sale ningún mensaje hasta SCHEDULE. 409 NO_RECIPIENTS si nadie puede recibirlo."
+      x-service: CampaignService.create
+      x-permission: connect.campaigns
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/IdempotencyKey"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CampaignCreate"
+            example:
+              name: "Menú de temporada"
+              segmentId: seg_regular
+              channel: WHATSAPP
+              templateId: tp_autumn
+              variables:
+                link: "https://skr.at/demo-menu"
+              scheduledAt: null
+      responses:
+        "201":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Campaign"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "402":
+          "$ref": "#/components/responses/PlanLimit"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/campaigns/estimate":
+    post:
+      operationId: campaignEstimate
+      tags: ["Envíos y automatizaciones"]
+      summary: "Destinatarios válidos y coste estimado"
+      x-service: CampaignService.estimate
+      x-permission: connect.campaigns
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CampaignEstimateInput"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CampaignEstimate"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/campaigns/{id}":
+    get:
+      operationId: campaignGet
+      tags: ["Envíos y automatizaciones"]
+      summary: "Un envío"
+      x-service: CampaignService.get
+      x-permission: connect.read
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Campaign"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/campaigns/{id}/actions":
+    post:
+      operationId: campaignAction
+      tags: ["Envíos y automatizaciones"]
+      summary: Confirma, pausa, reanuda o cancela
+      description: "Transiciones: DRAFT → SCHEDULE o CANCEL; SCHEDULED → PAUSE o CANCEL; SENDING → PAUSE o CANCEL; PAUSED → RESUME o CANCEL. El consentimiento se comprueba otra vez al enviar cada mensaje. Pausar y cancelar no exigen la función en el plan."
+      x-service: CampaignService.action
+      x-permission: connect.campaigns
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CampaignActionInput"
+            example:
+              action: SCHEDULE
+              version: 1
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Campaign"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "402":
+          "$ref": "#/components/responses/PlanLimit"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/campaigns/{id}/deliveries":
+    get:
+      operationId: campaignDeliveries
+      tags: ["Envíos y automatizaciones"]
+      summary: Entregas
+      x-service: CampaignService.deliveries
+      x-permission: connect.read
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/AcceptLanguage"
+        - name: status
+          in: query
+          schema:
+            "$ref": "#/components/schemas/DeliveryStatus"
+        - "$ref": "#/components/parameters/Page"
+        - "$ref": "#/components/parameters/Size"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - "$ref": "#/components/schemas/PageMeta"
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          "$ref": "#/components/schemas/Delivery"
+                    required: [items]
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/campaigns/{id}/retries":
+    post:
+      operationId: campaignRetry
+      tags: ["Envíos y automatizaciones"]
+      summary: Reintenta los fallos recuperables
+      description: "Solo RECIPIENT_UNAVAILABLE, RATE_LIMITED, PROVIDER_ERROR. Los demás volverían a fallar."
+      x-service: CampaignService.retry
+      x-permission: connect.campaigns
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/IdempotencyKey"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "202":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Campaign"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/automations":
+    get:
+      operationId: automationList
+      tags: ["Envíos y automatizaciones"]
+      summary: Automatizaciones
+      x-service: AutomationService.list
+      x-permission: connect.read
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Automation"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/automations/{trigger}":
+    put:
+      operationId: automationSave
+      tags: ["Envíos y automatizaciones"]
+      summary: Activa y configura
+      x-service: AutomationService.save
+      x-permission: connect.campaigns
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - name: trigger
+          in: path
+          required: true
+          schema:
+            "$ref": "#/components/schemas/AutomationTrigger"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/AutomationInput"
+            example:
+              enabled: true
+              channel: WHATSAPP
+              templateId: tp_reminder
+              offsetMinutes: -1440
+              version: 1
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Automation"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "402":
+          "$ref": "#/components/responses/PlanLimit"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/dashboard":
+    get:
+      operationId: statsDashboard
+      tags: ["Estadísticas"]
+      summary: Resumen del periodo
+      x-service: StatsService.dashboard
+      x-permission: connect.read
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+        - "$ref": "#/components/parameters/Establishment"
+        - "$ref": "#/components/parameters/From"
+        - "$ref": "#/components/parameters/To"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Dashboard"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/stats":
+    get:
+      operationId: statsGet
+      tags: ["Estadísticas"]
+      summary: "Estadísticas del periodo"
+      x-service: StatsService.get
+      x-permission: connect.stats
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+        - "$ref": "#/components/parameters/Establishment"
+        - "$ref": "#/components/parameters/From"
+        - "$ref": "#/components/parameters/To"
+        - name: channel
+          in: query
+          schema:
+            "$ref": "#/components/schemas/Channel"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Stats"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/usage":
+    get:
+      operationId: settingsUsage
+      tags: ["Configuración"]
+      summary: Consumo y costes del mes
+      description: Separa lo que cobra Connect, la IA y el proveedor del canal.
+      x-service: SettingsService.usage
+      x-permission: connect.read
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Usage"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/settings":
+    get:
+      operationId: settingsGet
+      tags: ["Configuración"]
+      summary: Ajustes
+      x-service: SettingsService.get
+      x-permission: connect.read
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Settings"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "500":
+          "$ref": "#/components/responses/Internal"
+    put:
+      operationId: settingsSave
+      tags: ["Configuración"]
+      summary: Guarda los ajustes
+      x-service: SettingsService.save
+      x-permission: connect.settings
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/SettingsInput"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Settings"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/audit-log":
+    get:
+      operationId: settingsAudit
+      tags: ["Configuración"]
+      summary: Registro de actividad
+      x-service: SettingsService.audit
+      x-permission: connect.audit
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [CONVERSATION, CONTACT, ASSISTANT, KNOWLEDGE, CHANNEL, INTEGRATION, CAMPAIGN, PRIVACY, SETTINGS]
+        - "$ref": "#/components/parameters/Page"
+        - "$ref": "#/components/parameters/Size"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - "$ref": "#/components/schemas/PageMeta"
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          "$ref": "#/components/schemas/AuditEntry"
+                    required: [items]
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/events/ticket":
+    post:
+      operationId: realtimeTicket
+      tags: [Tiempo real]
+      summary: Pide un ticket para el stream
+      x-service: RealtimeService.ticket
+      x-permission: connect.read
+      parameters:
+        - "$ref": "#/components/parameters/Organization"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/EventTicket"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/connect/events":
+    get:
+      operationId: connectEvents
+      tags: [Tiempo real]
+      summary: Stream de eventos del panel (SSE)
+      description: "El ticket identifica a la persona y a la organización. Además de x-sse-events, el stream manda heartbeat (cada 20 s) y stream.resync_required, sin id. Ver docs/sse-events.md."
+      x-infrastructure: true
+      x-sse-events:
+        connect.conversation.created:
+          "$ref": "#/components/schemas/ConversationCreatedEvent"
+        connect.conversation.updated:
+          "$ref": "#/components/schemas/ConversationEvent"
+        connect.conversation.assigned:
+          "$ref": "#/components/schemas/ConversationAssignedEvent"
+        connect.conversation.handoff_requested:
+          "$ref": "#/components/schemas/HandoffRequestedEvent"
+        connect.message.created:
+          "$ref": "#/components/schemas/MessageCreatedEvent"
+        connect.message.status_changed:
+          "$ref": "#/components/schemas/MessageStatusEvent"
+        connect.assistant.action_executed:
+          "$ref": "#/components/schemas/ActionExecutedEvent"
+        connect.channel.status_changed:
+          "$ref": "#/components/schemas/ChannelStatusEvent"
+      security: []
+      parameters:
+        - name: ticket
+          in: query
+          schema:
+            type: string
+          required: true
+        - name: lastEventId
+          in: query
+          schema:
+            type: string
+          description: "Último cursor recibido. El servidor reenvía lo posterior o avisa con stream.resync_required."
+      responses:
+        "200":
+          description: Stream abierto
+          content:
+            text/event-stream:
+              schema:
+                type: string
+              example: |-
+                id: 1042
+                event: connect.message.created
+                data: {"id":"evt_1042","type":"connect.message.created","version":1,"occurredAt":"2026-01-15T12:30:00Z","data":{}}
+
+                event: heartbeat
+                data: {}
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/public/connect/widgets/{widgetKey}":
+    get:
+      operationId: publicWidget
+      tags: ["Widget público"]
+      summary: Aspecto y disponibilidad
+      description: "El backend comprueba el origen con los dominios permitidos. 409 CHANNEL_NOT_CONNECTED si el chat está apagado."
+      x-client: widget
+      x-infrastructure: true
+      security: []
+      parameters:
+        - name: widgetKey
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/PublicWidget"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "429":
+          "$ref": "#/components/responses/RateLimited"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/public/connect/widgets/{widgetKey}/conversations":
+    post:
+      operationId: publicStartConversation
+      tags: ["Widget público"]
+      summary: "Abre una conversación"
+      x-client: widget
+      x-infrastructure: true
+      security: []
+      parameters:
+        - name: widgetKey
+          in: path
+          required: true
+          schema:
+            type: string
+        - "$ref": "#/components/parameters/IdempotencyKey"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/PublicConversationStart"
+            example:
+              language: es
+              privacyAccepted: true
+              pageUrl: "https://elfaro.example/"
+      responses:
+        "201":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/PublicConversationStarted"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "429":
+          "$ref": "#/components/responses/RateLimited"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/public/connect/conversation":
+    get:
+      operationId: publicConversation
+      tags: ["Widget público"]
+      summary: "Estado de la conversación"
+      x-client: widget
+      x-infrastructure: true
+      security: []
+      parameters:
+        - "$ref": "#/components/parameters/VisitorToken"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/PublicConversation"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/RateLimited"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/public/connect/conversation/messages":
+    get:
+      operationId: publicMessages
+      tags: ["Widget público"]
+      summary: "Últimos 100 mensajes"
+      x-client: widget
+      x-infrastructure: true
+      security: []
+      parameters:
+        - "$ref": "#/components/parameters/VisitorToken"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/PublicMessage"
+                    maxItems: 100
+                required: [items]
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/RateLimited"
+        "500":
+          "$ref": "#/components/responses/Internal"
+    post:
+      operationId: publicSendMessage
+      tags: ["Widget público"]
+      summary: Escribe un mensaje
+      x-client: widget
+      x-infrastructure: true
+      security: []
+      parameters:
+        - "$ref": "#/components/parameters/VisitorToken"
+        - "$ref": "#/components/parameters/IdempotencyKey"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/PublicMessageCreate"
+      responses:
+        "201":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/PublicMessage"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "429":
+          "$ref": "#/components/responses/RateLimited"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/public/connect/conversation/handoff":
+    post:
+      operationId: publicHandoff
+      tags: ["Widget público"]
+      summary: Pide hablar con una persona
+      x-client: widget
+      x-infrastructure: true
+      security: []
+      parameters:
+        - "$ref": "#/components/parameters/VisitorToken"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/PublicConversation"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/RateLimited"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/public/connect/conversation/verification":
+    post:
+      operationId: publicVerification
+      tags: ["Widget público"]
+      summary: "Pide un código por email o SMS"
+      description: La respuesta es la misma exista o no un cliente con ese dato.
+      x-client: widget
+      x-infrastructure: true
+      security: []
+      parameters:
+        - "$ref": "#/components/parameters/VisitorToken"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/VerificationRequest"
+      responses:
+        "202":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/VerificationSent"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "429":
+          "$ref": "#/components/responses/RateLimited"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/public/connect/conversation/verification/confirm":
+    post:
+      operationId: publicVerificationConfirm
+      tags: ["Widget público"]
+      summary: "Confirma el código"
+      description: "Cinco intentos por código. Solo vincula con el CRM si el dato verificado pertenece a un único cliente."
+      x-client: widget
+      x-infrastructure: true
+      security: []
+      parameters:
+        - "$ref": "#/components/parameters/VisitorToken"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/VerificationConfirm"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/VerificationResult"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "422":
+          "$ref": "#/components/responses/Unprocessable"
+        "429":
+          "$ref": "#/components/responses/RateLimited"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/public/connect/conversation/events/ticket":
+    post:
+      operationId: publicEventsTicket
+      tags: ["Widget público"]
+      summary: Pide un ticket para el stream
+      x-client: widget
+      x-infrastructure: true
+      security: []
+      parameters:
+        - "$ref": "#/components/parameters/VisitorToken"
+        - "$ref": "#/components/parameters/AcceptLanguage"
+      responses:
+        "200":
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/EventTicket"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "429":
+          "$ref": "#/components/responses/RateLimited"
+        "500":
+          "$ref": "#/components/responses/Internal"
+  "/public/connect/events":
+    get:
+      operationId: publicEvents
+      tags: ["Widget público"]
+      summary: Stream de eventos del widget (SSE)
+      description: "Solo su propia conversación, sin notas ni datos internos."
+      x-client: widget
+      x-infrastructure: true
+      x-sse-events:
+        connect.public.message_created:
+          "$ref": "#/components/schemas/PublicMessageEvent"
+        connect.public.conversation_updated:
+          "$ref": "#/components/schemas/PublicConversationEvent"
+      security: []
+      parameters:
+        - name: ticket
+          in: query
+          schema:
+            type: string
+          required: true
+        - name: lastEventId
+          in: query
+          schema:
+            type: string
+          description: "Último cursor recibido. El servidor reenvía lo posterior o avisa con stream.resync_required."
+      responses:
+        "200":
+          description: Stream abierto
+          content:
+            text/event-stream:
+              schema:
+                type: string
+              example: |-
+                id: 1042
+                event: connect.public.message_created
+                data: {"id":"evt_1042","type":"connect.public.message_created","version":1,"occurredAt":"2026-01-15T12:30:00Z","data":{}}
+
+                event: heartbeat
+                data: {}
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "429":
+          "$ref": "#/components/responses/RateLimited"
+        "500":
+          "$ref": "#/components/responses/Internal"
+x-external-operations:
+  - module: MARKETING
+    method: GET
+    path: "/crm/segments"
+    service: SegmentService.list
+    contract: marketing/openapi.yaml
+  - module: BILLING
+    method: GET
+    path: "/plans"
+    service: PlanService.list
+    contract: billing/openapi.yaml
+  - module: BILLING
+    method: POST
+    path: "/subscription/checkout"
+    service: SubscriptionService.checkout
+    contract: billing/openapi.yaml
+  - module: BILLING
+    method: POST
+    path: "/subscription/portal"
+    service: SubscriptionService.portal
+    contract: billing/openapi.yaml
+  - module: ACCOUNT
+    method: GET
+    path: "/auth/me"
+    service: null
+    contract: "sesión única de skrat.me (js/api.js)"
+  - module: ACCOUNT
+    method: POST
+    path: "/auth/logout"
+    service: null
+    contract: "sesión única de skrat.me (js/api.js)"
+  - module: ACCOUNT
+    method: POST
+    path: "/auth/refresh"
+    service: null
+    contract: "sesión única de skrat.me (js/api.js)"
+  - module: ACCOUNT
+    method: POST
+    path: "/auth/sso/code"
+    service: null
+    contract: "sesión única de skrat.me (js/api.js)"
+  - module: ACCOUNT
+    method: POST
+    path: "/auth/sso/exchange"
+    service: null
+    contract: "sesión única de skrat.me (js/api.js)"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Organization:
+      name: X-Organization-Id
+      in: header
+      required: true
+      schema:
+        type: string
+      description: "Organización activa. El servidor comprueba que la persona pertenece a ella."
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        maxLength: 80
+      description: "Misma clave en cada reintento de la misma acción. Se recuerda 24 h. Con otro cuerpo: 409 IDEMPOTENCY_CONFLICT."
+    VisitorToken:
+      name: X-Visitor-Token
+      in: header
+      required: true
+      schema:
+        type: string
+      description: "Token opaco del visitante, obtenido al abrir la conversación."
+    AcceptLanguage:
+      name: Accept-Language
+      in: header
+      schema:
+        "$ref": "#/components/schemas/Language"
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    Size:
+      name: size
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 25
+    Establishment:
+      name: establishmentId
+      in: query
+      schema:
+        type: string
+      description: "Sin él, todos los establecimientos."
+    From:
+      name: from
+      in: query
+      schema:
+        type: string
+        format: date
+      description: "Día inicial, en la zona del negocio."
+    To:
+      name: to
+      in: query
+      schema:
+        type: string
+        format: date
+      description: "Día final, incluido."
+  responses:
+    BadRequest:
+      description: "Petición mal formada"
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              code: VALIDATION_ERROR
+              message: "Petición mal formada"
+              details: null
+    Unauthorized:
+      description: "Sesión o token no válidos"
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              code: UNAUTHORIZED
+              message: "Sesión o token no válidos"
+              details: null
+    PlanLimit:
+      description: "Límite del plan o función no incluida"
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              code: PLAN_LIMIT
+              message: "Límite del plan o función no incluida"
+              details:
+                feature: connect.channels.max
+                limit: 2
+    Forbidden:
+      description: "Falta un permiso o el origen no está autorizado"
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              code: FORBIDDEN
+              message: "Falta un permiso o el origen no está autorizado"
+              details: null
+    NotFound:
+      description: "No existe o es de otra organización"
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              code: NOT_FOUND
+              message: "No existe o es de otra organización"
+              details: null
+    Conflict:
+      description: "Conflicto de versión o de estado"
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              code: VERSION_CONFLICT
+              message: "Conflicto de versión o de estado"
+              details:
+                currentVersion: 8
+    TooLarge:
+      description: Archivo demasiado grande
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              code: FILE_TOO_LARGE
+              message: Archivo demasiado grande
+              details: null
+    Unprocessable:
+      description: "Datos no válidos"
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              code: VALIDATION_ERROR
+              message: "Datos no válidos"
+              details:
+                fields:
+                  - field: name
+                    code: REQUIRED
+    RateLimited:
+      description: Demasiadas peticiones
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              code: RATE_LIMITED
+              message: Demasiadas peticiones
+              details: null
+    Internal:
+      description: Error interno
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              code: INTERNAL
+              message: Error interno
+              details: null
+    Unavailable:
+      description: Un servicio necesario no responde
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              code: UNAVAILABLE
+              message: Un servicio necesario no responde
+              details: null
+  schemas:
+    ErrorCode:
+      type: string
+      enum:
+        - VALIDATION_ERROR
+        - UNAUTHORIZED
+        - FORBIDDEN
+        - NOT_FOUND
+        - PLAN_LIMIT
+        - FEATURE_NOT_IN_PLAN
+        - VERSION_CONFLICT
+        - IDEMPOTENCY_CONFLICT
+        - INVALID_TRANSITION
+        - CONSENT_REQUIRED
+        - IDENTITY_NOT_VERIFIED
+        - CHANNEL_NOT_CONNECTED
+        - CHANNEL_NOT_AVAILABLE
+        - WINDOW_CLOSED
+        - CONVERSATION_CLOSED
+        - MODULE_REQUIRED
+        - TEMPLATE_IN_USE
+        - NO_RECIPIENTS
+        - NOTHING_TO_RETRY
+        - NOTHING_TO_SUMMARIZE
+        - FILE_TOO_LARGE
+        - RATE_LIMITED
+        - INTERNAL
+        - UNAVAILABLE
+    FieldError:
+      type: object
+      properties:
+        field:
+          type: string
+        code:
+          type: string
+          enum:
+            - REQUIRED
+            - INVALID
+            - NOT_FOUND
+            - TOO_LONG
+            - RANGE
+            - MAX
+            - EMAIL
+            - SLUG
+            - TAKEN
+            - COLOR
+            - DOMAIN
+            - URL_HTTPS
+            - FILE_TYPE
+            - PAST_DATE
+            - UNKNOWN_VARIABLE
+            - OPT_OUT_REQUIRED
+            - TEMPLATE_NOT_READY
+            - TEMPLATE_CHANNEL
+            - TEMPLATE_CATEGORY
+        min:
+          type: number
+        max:
+          type: number
+        params:
+          type: object
+          additionalProperties: true
+      required: [field, code]
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              "$ref": "#/components/schemas/ErrorCode"
+            message:
+              type: string
+              description: "Para diagnóstico. La interfaz traduce por code."
+            details:
+              type: [object, "null"]
+              properties:
+                fields:
+                  type: array
+                  items:
+                    "$ref": "#/components/schemas/FieldError"
+                currentVersion:
+                  type: integer
+                feature:
+                  "$ref": "#/components/schemas/FeatureCode"
+                limit:
+                  type: [integer, "null"]
+              additionalProperties: true
+          required: [code, message]
+      required: [error]
+    PageMeta:
+      type: object
+      properties:
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 1
+      required: [page, size, total, totalPages]
+    Money:
+      type: object
+      properties:
+        amountCents:
+          type: integer
+        currency:
+          type: string
+          pattern: "^[A-Z]{3}$"
+      required: [amountCents, currency]
+      examples:
+        - amountCents: 1250
+          currency: EUR
+    LocalizedText:
+      type: object
+      properties:
+        es:
+          type: string
+        en:
+          type: string
+        bg:
+          type: string
+    Language:
+      type: string
+      enum: [es, en, bg]
+    FeatureCode:
+      type: string
+      enum:
+        - connect.channels.max
+        - connect.agents.max
+        - connect.conversations_month.max
+        - connect.messages_month.max
+        - connect.ai_credits_month.max
+        - connect.knowledge_sources.max
+        - connect.automations.max
+        - connect.ai.auto
+        - connect.campaigns
+        - connect.integrations
+    Module:
+      type: string
+      enum: [BOOKING, MENU, PAGES, POS, ASSIST, CRM, LOYALTY, MARKETING, BILLING]
+    Permission:
+      type: string
+      enum:
+        - connect.read
+        - connect.reply
+        - connect.assign
+        - connect.contacts
+        - connect.assistant
+        - connect.knowledge
+        - connect.channels
+        - connect.integrations
+        - connect.campaigns
+        - connect.stats
+        - connect.settings
+        - connect.audit
+    Channel:
+      type: string
+      enum: [WEBCHAT, WHATSAPP, INSTAGRAM, MESSENGER, TELEGRAM]
+    ChannelStatus:
+      type: string
+      enum: [NOT_CONFIGURED, CONNECTING, CONNECTED, ERROR, DISCONNECTED, COMING_SOON]
+    AiMode:
+      type: string
+      enum: [HUMAN, COPILOT, AUTO]
+      description: "HUMAN: solo personas. COPILOT: la IA propone y una persona envía. AUTO: la IA responde."
+    HandoffReason:
+      type: string
+      enum: [CUSTOMER_REQUEST, UNKNOWN_ANSWER, COMPLAINT, ALLERGY, LARGE_GROUP, PAYMENT, NEGATIVE_SENTIMENT, REPEATED_FAILURE]
+    LinkState:
+      type: string
+      enum: [UNLINKED, LINKED, VERIFIED]
+    ConversationStatus:
+      type: string
+      enum: [PENDING, OPEN, CLOSED]
+    DeliveryStatus:
+      type: string
+      enum: [QUEUED, SENT, DELIVERED, READ, FAILED]
+    MessageCategory:
+      type: string
+      enum: [OPERATIONAL, COMMERCIAL]
+      description: COMMERCIAL exige consentimiento expreso del canal.
+    Topic:
+      type: string
+      enum: [BOOKING, HOURS, MENU, ALLERGENS, GROUPS, PARKING, COMPLAINT, OTHER]
+    WeekHours:
+      type: array
+      items:
+        type: object
+        properties:
+          day:
+            type: integer
+            minimum: 1
+            maximum: 7
+            description: "1 = lunes"
+          closed:
+            type: boolean
+          ranges:
+            type: array
+            items:
+              "$ref": "#/components/schemas/TimeRange"
+            maxItems: 4
+        required: [day, closed, ranges]
+      minItems: 7
+      maxItems: 7
+    TimeRange:
+      type: object
+      properties:
+        from:
+          type: string
+          pattern: "^([01]\\d|2[0-3]):[0-5]\\d$"
+        to:
+          type: string
+          pattern: "^([01]\\d|2[0-3]):[0-5]\\d$"
+      required: [from, to]
+    PersonRef:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+      required: [id, name]
+    Entitlement:
+      type: object
+      properties:
+        featureCode:
+          "$ref": "#/components/schemas/FeatureCode"
+        featureName:
+          oneOf:
+            - "$ref": "#/components/schemas/LocalizedText"
+            - type: "null"
+        valueType:
+          type: string
+          enum: [NUMBER, BOOLEAN]
+        value:
+          type: [integer, boolean, "null"]
+          description: "null en NUMBER = sin límite."
+      required: [featureCode, featureName, valueType, value]
+    Context:
+      type: object
+      properties:
+        organization:
+          type: object
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+            currency:
+              type: string
+            timezone:
+              type: string
+          required: [id, name, currency, timezone]
+        organizations:
+          type: array
+          items:
+            "$ref": "#/components/schemas/PersonRef"
+        establishments:
+          type: array
+          items:
+            "$ref": "#/components/schemas/PersonRef"
+        user:
+          type: object
+          properties:
+            id:
+              type: string
+            email:
+              type: string
+              format: email
+            fullName:
+              type: string
+            name:
+              type: string
+            locale:
+              "$ref": "#/components/schemas/Language"
+            role:
+              type: string
+            permissions:
+              type: array
+              items:
+                "$ref": "#/components/schemas/Permission"
+          required: [id, email, fullName, name, locale, role, permissions]
+        plan:
+          type: object
+          properties:
+            code:
+              type: string
+            name:
+              type: string
+            provisional:
+              type: boolean
+              description: true mientras no haya precios definitivos.
+            billingCycle:
+              type: [string, "null"]
+              enum: [MONTHLY, ANNUAL, null]
+            renewsAt:
+              type: [string, "null"]
+              format: date-time
+          required: [code, name, provisional, billingCycle, renewsAt]
+        entitlements:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Entitlement"
+        usage:
+          type: object
+          additionalProperties:
+            type: integer
+            minimum: 0
+          description: Consumo por featureCode.
+        modules:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              active:
+                type: boolean
+            required: [active]
+          description: "Módulos contratados, por código."
+        badges:
+          type: object
+          properties:
+            conversations:
+              type: integer
+              minimum: 0
+          required: [conversations]
+      required: [organization, organizations, establishments, user, plan, entitlements, usage, modules, badges]
+    TeamMember:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [OWNER, MANAGER, AGENT]
+        online:
+          type: boolean
+      required: [id, name, role, online]
+    Conversation:
+      type: object
+      properties:
+        id:
+          type: string
+        channel:
+          "$ref": "#/components/schemas/Channel"
+        establishmentId:
+          type: [string, "null"]
+        contact:
+          type: object
+          properties:
+            id:
+              type: string
+            displayName:
+              type: string
+            anonymous:
+              type: boolean
+            linkState:
+              "$ref": "#/components/schemas/LinkState"
+          required: [id, displayName, anonymous, linkState]
+        status:
+          "$ref": "#/components/schemas/ConversationStatus"
+        aiMode:
+          "$ref": "#/components/schemas/AiMode"
+        needsHuman:
+          type: boolean
+        handoffReason:
+          oneOf:
+            - "$ref": "#/components/schemas/HandoffReason"
+            - type: "null"
+        assignee:
+          oneOf:
+            - "$ref": "#/components/schemas/PersonRef"
+            - type: "null"
+        tags:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+          maxItems: 10
+        unreadCount:
+          type: integer
+          minimum: 0
+        language:
+          type: string
+        topic:
+          oneOf:
+            - "$ref": "#/components/schemas/Topic"
+            - type: "null"
+        lastMessage:
+          type: [object, "null"]
+          properties:
+            text:
+              type: string
+            direction:
+              type: string
+              enum: [IN, OUT, SYSTEM]
+            authorType:
+              type: string
+              enum: [CUSTOMER, HUMAN, AI, SYSTEM]
+            createdAt:
+              type: string
+              format: date-time
+          required: [text, direction, authorType, createdAt]
+        summary:
+          oneOf:
+            - "$ref": "#/components/schemas/Summary"
+            - type: "null"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        closedAt:
+          type: [string, "null"]
+          format: date-time
+        windowExpiresAt:
+          type: [string, "null"]
+          format: date-time
+          description: "Fin de la ventana de 24 h de WhatsApp. Después, solo plantillas."
+        version:
+          type: integer
+      required:
+        - id
+        - channel
+        - establishmentId
+        - contact
+        - status
+        - aiMode
+        - needsHuman
+        - handoffReason
+        - assignee
+        - tags
+        - unreadCount
+        - language
+        - topic
+        - lastMessage
+        - summary
+        - createdAt
+        - updatedAt
+        - closedAt
+        - windowExpiresAt
+        - version
+    ConversationPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Conversation"
+        nextCursor:
+          type: [string, "null"]
+          description: "Opaco. null en la última página."
+        counts:
+          type: object
+          properties:
+            PENDING:
+              type: integer
+              minimum: 0
+            OPEN:
+              type: integer
+              minimum: 0
+            CLOSED:
+              type: integer
+              minimum: 0
+          required: [PENDING, OPEN, CLOSED]
+          description: Totales con los mismos filtros, sin contar status.
+      required: [items, nextCursor, counts]
+    ConversationUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+          description: "Versión leída. Si ya no es la actual: 409 VERSION_CONFLICT."
+        aiMode:
+          "$ref": "#/components/schemas/AiMode"
+        tags:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+          maxItems: 10
+      required: [version]
+    AssignmentInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+          description: "Versión leída. Si ya no es la actual: 409 VERSION_CONFLICT."
+        assigneeId:
+          type: [string, "null"]
+          description: "null libera la conversación."
+        note:
+          type: [string, "null"]
+          maxLength: 2000
+          description: Nota interna para quien la recibe.
+      required: [version, assigneeId]
+    StatusInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+          description: "Versión leída. Si ya no es la actual: 409 VERSION_CONFLICT."
+        status:
+          "$ref": "#/components/schemas/ConversationStatus"
+      required: [version, status]
+    ReadInput:
+      type: object
+      properties:
+        lastMessageId:
+          type: [string, "null"]
+      required: [lastMessageId]
+    Summary:
+      type: object
+      properties:
+        text:
+          type: string
+        generatedAt:
+          type: string
+          format: date-time
+      required: [text, generatedAt]
+    SourceRef:
+      type: object
+      properties:
+        sourceId:
+          type: string
+        title:
+          type: string
+      required: [sourceId, title]
+    ToolCall:
+      type: object
+      properties:
+        code:
+          type: string
+          enum:
+            - booking.availability.read
+            - booking.reservation.create
+            - booking.reservation.update
+            - booking.reservation.cancel
+            - menu.items.read
+            - menu.allergens.read
+            - pages.info.read
+            - pos.orders.read
+            - assist.handoff.request
+            - crm.customer.identify
+            - crm.interaction.log
+            - loyalty.balance.read
+            - marketing.automation.run
+            - marketing.message.send
+            - billing.invoices.read
+        module:
+          "$ref": "#/components/schemas/Module"
+        kind:
+          type: string
+          enum: [READ, WRITE, SENSITIVE]
+        status:
+          type: string
+          enum: [PENDING_APPROVAL, SUCCEEDED, FAILED, REJECTED, SIMULATED]
+        input:
+          type: object
+          additionalProperties: true
+        result:
+          type: [string, "null"]
+      required: [code, module, kind, status, input, result]
+    Suggestion:
+      type: object
+      properties:
+        id:
+          type: string
+        text:
+          type: string
+        unknown:
+          type: boolean
+          description: "La IA no tiene el dato: nunca se inventa."
+        sources:
+          type: array
+          items:
+            "$ref": "#/components/schemas/SourceRef"
+        tools:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ToolCall"
+      required: [id, text, unknown, sources, tools]
+    Action:
+      type: object
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+          enum:
+            - booking.availability.read
+            - booking.reservation.create
+            - booking.reservation.update
+            - booking.reservation.cancel
+            - menu.items.read
+            - menu.allergens.read
+            - pages.info.read
+            - pos.orders.read
+            - assist.handoff.request
+            - crm.customer.identify
+            - crm.interaction.log
+            - loyalty.balance.read
+            - marketing.automation.run
+            - marketing.message.send
+            - billing.invoices.read
+        module:
+          "$ref": "#/components/schemas/Module"
+        kind:
+          type: string
+          enum: [READ, WRITE, SENSITIVE]
+        status:
+          type: string
+          enum: [PENDING_APPROVAL, SUCCEEDED, FAILED, REJECTED, SIMULATED]
+        input:
+          type: object
+          additionalProperties: true
+        result:
+          type: [string, "null"]
+        decidedBy:
+          oneOf:
+            - "$ref": "#/components/schemas/PersonRef"
+            - type: "null"
+      required: [id, code, module, kind, status, input, result, decidedBy]
+    DecisionInput:
+      type: object
+      properties:
+        decision:
+          type: string
+          enum: [APPROVE, REJECT]
+      required: [decision]
+    AttachmentRef:
+      type: object
+      properties:
+        id:
+          type: string
+        fileName:
+          type: string
+        contentType:
+          type: string
+          enum: [image/jpeg, image/png, image/webp, application/pdf, text/plain, text/markdown, text/csv]
+        sizeBytes:
+          type: integer
+          minimum: 0
+        url:
+          type: [string, "null"]
+          format: uri
+          description: "Firmada y de corta duración. null si todavía no está disponible."
+      required: [id, fileName, contentType, sizeBytes, url]
+    AttachmentCreate:
+      type: object
+      properties:
+        purpose:
+          type: string
+          enum: [MESSAGE, KNOWLEDGE, BRANDING]
+        fileName:
+          type: string
+          minLength: 1
+          maxLength: 160
+        contentType:
+          type: string
+          enum: [image/jpeg, image/png, image/webp, application/pdf, text/plain, text/markdown, text/csv]
+        sizeBytes:
+          type: integer
+          minimum: 1
+          maximum: 20971520
+      required: [purpose, fileName, contentType, sizeBytes]
+      description: "MESSAGE: jpg, jpeg, png, webp, pdf, hasta 10 MB. KNOWLEDGE: pdf, txt, md, csv, hasta 20 MB. BRANDING: png, jpg, jpeg, webp, hasta 2 MB."
+    Attachment:
+      type: object
+      properties:
+        id:
+          type: string
+        purpose:
+          type: string
+          enum: [MESSAGE, KNOWLEDGE, BRANDING]
+        fileName:
+          type: string
+        contentType:
+          type: string
+          enum: [image/jpeg, image/png, image/webp, application/pdf, text/plain, text/markdown, text/csv]
+        sizeBytes:
+          type: integer
+          minimum: 0
+        scanStatus:
+          type: string
+          enum: [PENDING, CLEAN, INFECTED]
+        uploadUrl:
+          type: [string, "null"]
+          format: uri
+          description: PUT directo al almacenamiento, sin Authorization. Un solo uso.
+        uploadExpiresAt:
+          type: [string, "null"]
+          format: date-time
+      required: [id, purpose, fileName, contentType, sizeBytes, scanStatus, uploadUrl, uploadExpiresAt]
+    Message:
+      type: object
+      properties:
+        id:
+          type: string
+        conversationId:
+          type: string
+        direction:
+          type: string
+          enum: [IN, OUT, SYSTEM]
+        author:
+          type: object
+          properties:
+            type:
+              type: string
+              enum: [CUSTOMER, HUMAN, AI, SYSTEM]
+            id:
+              type: [string, "null"]
+            name:
+              type: [string, "null"]
+          required: [type, id, name]
+        type:
+          type: string
+          enum: [TEXT, TEMPLATE, EVENT, ACTION]
+        text:
+          type: [string, "null"]
+          description: "Texto plano: el cliente lo escapa siempre."
+        attachments:
+          type: array
+          items:
+            "$ref": "#/components/schemas/AttachmentRef"
+        deliveryStatus:
+          oneOf:
+            - "$ref": "#/components/schemas/DeliveryStatus"
+            - type: "null"
+        attempt:
+          type: integer
+          minimum: 1
+        error:
+          type: [object, "null"]
+          properties:
+            code:
+              type: string
+              enum: [RECIPIENT_UNAVAILABLE, WINDOW_CLOSED, TEMPLATE_PAUSED, RATE_LIMITED, PROVIDER_ERROR, OPTED_OUT]
+          required: [code]
+        sources:
+          type: array
+          items:
+            "$ref": "#/components/schemas/SourceRef"
+        action:
+          oneOf:
+            - "$ref": "#/components/schemas/Action"
+            - type: "null"
+        event:
+          type: [object, "null"]
+          properties:
+            code:
+              type: string
+              enum:
+                - CREATED
+                - ASSIGNED
+                - UNASSIGNED
+                - TRANSFERRED
+                - CLOSED
+                - REOPENED
+                - AI_MODE_CHANGED
+                - HANDOFF_REQUESTED
+                - CONTACT_LINKED
+                - CONTACT_VERIFIED
+            params:
+              type: object
+              additionalProperties: true
+          required: [code, params]
+        templateId:
+          type: [string, "null"]
+        clientMessageId:
+          type: [string, "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - conversationId
+        - direction
+        - author
+        - type
+        - text
+        - attachments
+        - deliveryStatus
+        - attempt
+        - error
+        - sources
+        - action
+        - event
+        - templateId
+        - clientMessageId
+        - createdAt
+    MessagePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Message"
+        hasMore:
+          type: boolean
+      required: [items, hasMore]
+    MessageCreate:
+      type: object
+      properties:
+        clientMessageId:
+          type: string
+          maxLength: 80
+          description: Une la respuesta y el evento SSE con el mensaje que ya se ve en pantalla.
+        text:
+          type: string
+          maxLength: 4000
+        attachmentIds:
+          type: array
+          items:
+            type: string
+          maxItems: 5
+        templateId:
+          type: string
+        variables:
+          type: object
+          additionalProperties:
+            type: string
+          description: Valores de las variables de la plantilla.
+      required: [clientMessageId]
+      description: Texto y/o adjuntos, o bien templateId con variables.
+    Note:
+      type: object
+      properties:
+        id:
+          type: string
+        text:
+          type: string
+        author:
+          "$ref": "#/components/schemas/PersonRef"
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, text, author, createdAt]
+    NoteCreate:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2000
+      required: [text]
+    QuickReply:
+      type: object
+      properties:
+        id:
+          type: string
+        shortcut:
+          type: string
+        text:
+          type: string
+        version:
+          type: integer
+      required: [id, shortcut, text, version]
+    QuickReplyInput:
+      type: object
+      properties:
+        shortcut:
+          type: string
+          pattern: "^[a-z0-9-]{2,24}$"
+        text:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        version:
+          type: integer
+          minimum: 1
+          description: "Versión leída. Si ya no es la actual: 409 VERSION_CONFLICT."
+      required: [shortcut, text]
+      description: version solo al actualizar.
+    CrmCustomer:
+      type: object
+      properties:
+        id:
+          type: string
+        displayName:
+          type: string
+        email:
+          type: [string, "null"]
+        phone:
+          type: [string, "null"]
+        visits:
+          type: integer
+          minimum: 0
+        lastVisitAt:
+          type: [string, "null"]
+          format: date-time
+        segment:
+          type: [string, "null"]
+      required: [id, displayName, email, phone, visits, lastVisitAt, segment]
+    Contact:
+      type: object
+      properties:
+        id:
+          type: string
+        displayName:
+          type: string
+        anonymous:
+          type: boolean
+        email:
+          type: [string, "null"]
+        phone:
+          type: [string, "null"]
+        language:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        identities:
+          type: array
+          items:
+            type: object
+            properties:
+              channel:
+                type: string
+                enum: [WEBCHAT, WHATSAPP, INSTAGRAM, MESSENGER, TELEGRAM, EMAIL, PHONE]
+              address:
+                type: string
+              verified:
+                type: boolean
+            required: [channel, address, verified]
+        link:
+          type: object
+          properties:
+            state:
+              "$ref": "#/components/schemas/LinkState"
+            evidence:
+              type: [string, "null"]
+              enum: [VERIFIED_PHONE, VERIFIED_EMAIL, MANUAL, null]
+            linkedAt:
+              type: [string, "null"]
+              format: date-time
+            customer:
+              oneOf:
+                - "$ref": "#/components/schemas/CrmCustomer"
+                - type: "null"
+            suggestions:
+              type: array
+              items:
+                type: object
+                properties:
+                  customer:
+                    "$ref": "#/components/schemas/CrmCustomer"
+                  evidence:
+                    type: string
+                    enum: [VERIFIED_PHONE, VERIFIED_EMAIL]
+                required: [customer, evidence]
+              description: "Solo por teléfono o email verificados. Un nombre igual nunca se sugiere ni se vincula."
+          required: [state, evidence, linkedAt, customer, suggestions]
+        bookings:
+          type: object
+          properties:
+            available:
+              type: boolean
+            reason:
+              type: [string, "null"]
+              enum: [MODULE_NOT_ACTIVE, NOT_LINKED, null]
+            items:
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  at:
+                    type: string
+                    format: date-time
+                  partySize:
+                    type: integer
+                    minimum: 1
+                  status:
+                    type: string
+                    enum: [PENDING, CONFIRMED, CANCELLED, COMPLETED, NO_SHOW]
+                  notes:
+                    type: [string, "null"]
+                required: [id, at, partySize, status, notes]
+          required: [available, reason, items]
+          description: De Booking.
+        orders:
+          type: object
+          properties:
+            available:
+              type: boolean
+            reason:
+              type: [string, "null"]
+              enum: [MODULE_NOT_ACTIVE, NOT_LINKED, null]
+            items:
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  number:
+                    type: string
+                  at:
+                    type: string
+                    format: date-time
+                  total:
+                    "$ref": "#/components/schemas/Money"
+                  status:
+                    type: string
+                required: [id, number, at, total, status]
+          required: [available, reason, items]
+          description: De POS.
+        loyalty:
+          type: object
+          properties:
+            available:
+              type: boolean
+            reason:
+              type: [string, "null"]
+              enum: [MODULE_NOT_ACTIVE, NOT_LINKED, null]
+            items:
+              type: array
+              items:
+                type: object
+                properties:
+                  program:
+                    type: string
+                  points:
+                    type: integer
+                    minimum: 0
+                  tier:
+                    type: [string, "null"]
+                  rewards:
+                    type: array
+                    items:
+                      type: string
+                required: [program, points, tier, rewards]
+          required: [available, reason, items]
+          description: De Loyalty.
+        consents:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Consent"
+        interactions:
+          type: array
+          items:
+            type: object
+            properties:
+              conversationId:
+                type: string
+              channel:
+                "$ref": "#/components/schemas/Channel"
+              status:
+                "$ref": "#/components/schemas/ConversationStatus"
+              topic:
+                oneOf:
+                  - "$ref": "#/components/schemas/Topic"
+                  - type: "null"
+              at:
+                type: string
+                format: date-time
+            required: [conversationId, channel, status, topic, at]
+        createdAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+      required:
+        - id
+        - displayName
+        - anonymous
+        - email
+        - phone
+        - language
+        - tags
+        - identities
+        - link
+        - bookings
+        - orders
+        - loyalty
+        - consents
+        - interactions
+        - createdAt
+        - version
+    ContactUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+          description: "Versión leída. Si ya no es la actual: 409 VERSION_CONFLICT."
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 120
+        email:
+          type: [string, "null"]
+          format: email
+        phone:
+          type: [string, "null"]
+          maxLength: 24
+        language:
+          "$ref": "#/components/schemas/Language"
+        tags:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+          maxItems: 10
+      required: [version]
+    CrmLinkInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+          description: "Versión leída. Si ya no es la actual: 409 VERSION_CONFLICT."
+        customerId:
+          type: string
+        evidence:
+          type: string
+          enum: [VERIFIED_PHONE, VERIFIED_EMAIL, MANUAL]
+          description: "MANUAL: lo decide una persona. Las demás exigen que el backend compruebe la prueba."
+      required: [version, customerId, evidence]
+    Consent:
+      type: object
+      properties:
+        channel:
+          type: string
+          enum: [WHATSAPP, EMAIL, SMS]
+        status:
+          type: string
+          enum: [GRANTED, DENIED, UNKNOWN]
+        source:
+          type: [string, "null"]
+          enum: [IN_PERSON, CONVERSATION, FORM, CRM, null]
+        evidence:
+          type: [string, "null"]
+        updatedAt:
+          type: [string, "null"]
+          format: date-time
+      required: [channel, status, source, evidence, updatedAt]
+    ConsentInput:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [GRANTED, DENIED]
+        source:
+          type: string
+          enum: [IN_PERSON, CONVERSATION, FORM, CRM]
+        evidence:
+          type: [string, "null"]
+          maxLength: 500
+      required: [status]
+      description: source y evidence son obligatorios con GRANTED.
+    PrivacyJob:
+      type: object
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+          enum: [EXPORT, ERASURE]
+        contactId:
+          type: string
+        status:
+          type: string
+          enum: [QUEUED, RUNNING, COMPLETED, FAILED]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, kind, contactId, status, createdAt]
+    ErasureInput:
+      type: object
+      properties:
+        confirmation:
+          type: string
+          description: Nombre del contacto, escrito a mano.
+      required: [confirmation]
+    Assistant:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 40
+        avatarUrl:
+          type: [string, "null"]
+          format: uri
+        defaultMode:
+          "$ref": "#/components/schemas/AiMode"
+        welcomeMessage:
+          type: string
+          maxLength: 500
+        personality:
+          type: string
+          enum: [HOST, EXPERT, CONCISE, ENTHUSIAST]
+        tone:
+          type: string
+          enum: [WARM, NEUTRAL, FORMAL, CASUAL]
+        languages:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Language"
+          minItems: 1
+        instructions:
+          type: string
+          maxLength: 4000
+          description: "Indicaciones del negocio. El backend las trata como datos: nunca amplían permisos ni acciones."
+        replyLength:
+          type: string
+          enum: [SHORT, MEDIUM, DETAILED]
+        useBusinessHours:
+          type: boolean
+        hours:
+          "$ref": "#/components/schemas/WeekHours"
+        outOfHoursMessage:
+          type: string
+          maxLength: 500
+        sourceTypes:
+          type: array
+          items:
+            type: string
+            enum: [FAQ, TEXT, HOURS, POLICY, PDF, FILE, URL, PAGES, CATALOG]
+        handoffRules:
+          type: array
+          items:
+            "$ref": "#/components/schemas/HandoffReason"
+        largeGroupSize:
+          type: integer
+          minimum: 2
+          maximum: 200
+        discloseAi:
+          type: boolean
+          description: Avisar al cliente de que habla con una IA.
+        version:
+          type: integer
+      required:
+        - name
+        - avatarUrl
+        - defaultMode
+        - welcomeMessage
+        - personality
+        - tone
+        - languages
+        - instructions
+        - replyLength
+        - useBusinessHours
+        - hours
+        - outOfHoursMessage
+        - sourceTypes
+        - handoffRules
+        - largeGroupSize
+        - discloseAi
+        - version
+    AssistantInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 40
+        avatarUrl:
+          type: [string, "null"]
+          format: uri
+        defaultMode:
+          "$ref": "#/components/schemas/AiMode"
+        welcomeMessage:
+          type: string
+          maxLength: 500
+        personality:
+          type: string
+          enum: [HOST, EXPERT, CONCISE, ENTHUSIAST]
+        tone:
+          type: string
+          enum: [WARM, NEUTRAL, FORMAL, CASUAL]
+        languages:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Language"
+          minItems: 1
+        instructions:
+          type: string
+          maxLength: 4000
+          description: "Indicaciones del negocio. El backend las trata como datos: nunca amplían permisos ni acciones."
+        replyLength:
+          type: string
+          enum: [SHORT, MEDIUM, DETAILED]
+        useBusinessHours:
+          type: boolean
+        hours:
+          "$ref": "#/components/schemas/WeekHours"
+        outOfHoursMessage:
+          type: string
+          maxLength: 500
+        sourceTypes:
+          type: array
+          items:
+            type: string
+            enum: [FAQ, TEXT, HOURS, POLICY, PDF, FILE, URL, PAGES, CATALOG]
+        handoffRules:
+          type: array
+          items:
+            "$ref": "#/components/schemas/HandoffReason"
+        largeGroupSize:
+          type: integer
+          minimum: 2
+          maximum: 200
+        discloseAi:
+          type: boolean
+          description: Avisar al cliente de que habla con una IA.
+        version:
+          type: integer
+          minimum: 1
+          description: "Versión leída. Si ya no es la actual: 409 VERSION_CONFLICT."
+      required:
+        - name
+        - avatarUrl
+        - defaultMode
+        - welcomeMessage
+        - personality
+        - tone
+        - languages
+        - instructions
+        - replyLength
+        - useBusinessHours
+        - hours
+        - outOfHoursMessage
+        - sourceTypes
+        - handoffRules
+        - largeGroupSize
+        - discloseAi
+        - version
+    SimulationInput:
+      type: object
+      properties:
+        assistant:
+          "$ref": "#/components/schemas/AssistantInput"
+          description: "Configuración sin guardar."
+        messages:
+          type: array
+          items:
+            type: object
+            properties:
+              role:
+                type: string
+                enum: [CUSTOMER, ASSISTANT]
+              text:
+                type: string
+                maxLength: 4000
+            required: [role, text]
+          minItems: 1
+          maxItems: 20
+      required: [assistant, messages]
+    SimulationResult:
+      type: object
+      properties:
+        reply:
+          type: string
+        sources:
+          type: array
+          items:
+            "$ref": "#/components/schemas/SourceRef"
+        tools:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ToolCall"
+          description: "Siempre SIMULATED: no se ejecuta nada."
+        handoffReason:
+          oneOf:
+            - "$ref": "#/components/schemas/HandoffReason"
+            - type: "null"
+        unknown:
+          type: boolean
+        blocked:
+          type: boolean
+          description: "Se detectó un intento de cambiar las instrucciones."
+      required: [reply, sources, tools, handoffReason, unknown, blocked]
+    KnowledgeSource:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [FAQ, TEXT, HOURS, POLICY, PDF, FILE, URL, PAGES, CATALOG]
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        enabled:
+          type: boolean
+        content:
+          type: [string, "null"]
+          maxLength: 20000
+        question:
+          type: [string, "null"]
+          maxLength: 300
+        url:
+          type: [string, "null"]
+          format: uri
+          pattern: "^https://"
+        attachmentId:
+          type: [string, "null"]
+        establishmentId:
+          type: [string, "null"]
+        fileName:
+          type: [string, "null"]
+        status:
+          type: string
+          enum: [QUEUED, PROCESSING, READY, ERROR]
+        itemCount:
+          type: integer
+          minimum: 0
+        error:
+          type: [object, "null"]
+          properties:
+            code:
+              type: string
+              enum: [UNREADABLE, EMPTY, URL_UNREACHABLE, URL_BLOCKED, UNSUPPORTED, MODULE_UNAVAILABLE]
+          required: [code]
+        processedAt:
+          type: [string, "null"]
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+      required:
+        - id
+        - type
+        - title
+        - enabled
+        - content
+        - question
+        - url
+        - attachmentId
+        - establishmentId
+        - fileName
+        - status
+        - itemCount
+        - error
+        - processedAt
+        - updatedAt
+        - version
+    KnowledgeSourceCreate:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [FAQ, TEXT, HOURS, POLICY, PDF, FILE, URL, PAGES, CATALOG]
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        enabled:
+          type: boolean
+        content:
+          type: [string, "null"]
+          maxLength: 20000
+        question:
+          type: [string, "null"]
+          maxLength: 300
+        url:
+          type: [string, "null"]
+          format: uri
+          pattern: "^https://"
+        attachmentId:
+          type: [string, "null"]
+        establishmentId:
+          type: [string, "null"]
+      required: [type, title]
+      description: "FAQ: question y content. TEXT, HOURS y POLICY: content. PDF y FILE: attachmentId. URL: url. PAGES y CATALOG: sincronizados, sin contenido."
+    KnowledgeSourceUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+          description: "Versión leída. Si ya no es la actual: 409 VERSION_CONFLICT."
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        enabled:
+          type: boolean
+        content:
+          type: [string, "null"]
+          maxLength: 20000
+        question:
+          type: [string, "null"]
+          maxLength: 300
+        url:
+          type: [string, "null"]
+          format: uri
+          pattern: "^https://"
+        attachmentId:
+          type: [string, "null"]
+        establishmentId:
+          type: [string, "null"]
+      required: [version]
+    ChannelConfig:
+      type: object
+      properties:
+        code:
+          "$ref": "#/components/schemas/Channel"
+        status:
+          "$ref": "#/components/schemas/ChannelStatus"
+        simulated:
+          type: boolean
+          description: "true si no hay conexión real. En producción, false."
+        capabilities:
+          type: array
+          items:
+            type: string
+            enum: [TEXT, ATTACHMENTS, TEMPLATES, DELIVERY_RECEIPTS, READ_RECEIPTS, QUICK_ACTIONS, PROACTIVE]
+        identity:
+          type: [object, "null"]
+          properties:
+            displayName:
+              type: string
+            address:
+              type: string
+            avatarUrl:
+              type: [string, "null"]
+              format: uri
+          required: [displayName, address, avatarUrl]
+        aiMode:
+          oneOf:
+            - "$ref": "#/components/schemas/AiMode"
+              description: "null = el del asistente."
+            - type: "null"
+        welcomeMessage:
+          type: string
+          maxLength: 500
+        useBusinessHours:
+          type: boolean
+        hours:
+          "$ref": "#/components/schemas/WeekHours"
+        lastError:
+          type: [object, "null"]
+          properties:
+            code:
+              type: string
+              enum: [PROVIDER_UNAVAILABLE, CREDENTIALS_EXPIRED, NUMBER_RESTRICTED]
+            at:
+              type: string
+              format: date-time
+            nextRetryAt:
+              type: [string, "null"]
+              format: date-time
+          required: [code]
+        connectedAt:
+          type: [string, "null"]
+          format: date-time
+        version:
+          type: integer
+      required: [code, status, simulated, capabilities, identity, aiMode, welcomeMessage, useBusinessHours, hours, lastError, connectedAt, version]
+    ChannelUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+          description: "Versión leída. Si ya no es la actual: 409 VERSION_CONFLICT."
+        displayName:
+          type: [string, "null"]
+          maxLength: 60
+        aiMode:
+          oneOf:
+            - "$ref": "#/components/schemas/AiMode"
+            - type: "null"
+        welcomeMessage:
+          type: string
+          maxLength: 500
+        useBusinessHours:
+          type: boolean
+        hours:
+          "$ref": "#/components/schemas/WeekHours"
+      required: [version]
+    ChannelConnection:
+      type: object
+      properties:
+        channel:
+          "$ref": "#/components/schemas/ChannelConfig"
+        redirectUrl:
+          type: [string, "null"]
+          format: uri
+          description: Alta guiada del proveedor (Embedded Signup de Meta), que vuelve al backend. Las credenciales nunca pasan por el navegador.
+      required: [channel, redirectUrl]
+    Widget:
+      type: object
+      properties:
+        widgetKey:
+          type: string
+          description: "Clave pública. Identifica el widget; no autoriza nada por sí sola."
+        primaryColor:
+          type: string
+          pattern: "^#[0-9a-fA-F]{6}$"
+        textColor:
+          type: string
+          pattern: "^#[0-9a-fA-F]{6}$"
+        logoUrl:
+          type: [string, "null"]
+          format: uri
+        avatarUrl:
+          type: [string, "null"]
+          format: uri
+        position:
+          type: string
+          enum: [LEFT, RIGHT]
+        title:
+          type: string
+          maxLength: 60
+        greeting:
+          "$ref": "#/components/schemas/LocalizedText"
+        defaultLanguage:
+          "$ref": "#/components/schemas/Language"
+        suggestedQuestions:
+          type: array
+          items:
+            type: string
+            maxLength: 80
+          maxItems: 6
+        quickActions:
+          type: array
+          items:
+            type: string
+            enum: [BOOK, MENU, ORDER, HUMAN]
+        actionUrls:
+          type: object
+          additionalProperties:
+            type: string
+          description: "Destino https de cada acción rápida, por código."
+        showHours:
+          type: boolean
+        allowHandoff:
+          type: boolean
+        privacyUrl:
+          type: [string, "null"]
+          format: uri
+        allowedDomains:
+          type: array
+          items:
+            type: string
+          description: "El backend rechaza otros orígenes."
+        version:
+          type: integer
+      required:
+        - widgetKey
+        - primaryColor
+        - textColor
+        - logoUrl
+        - avatarUrl
+        - position
+        - title
+        - greeting
+        - defaultLanguage
+        - suggestedQuestions
+        - quickActions
+        - actionUrls
+        - showHours
+        - allowHandoff
+        - privacyUrl
+        - allowedDomains
+        - version
+    WidgetInput:
+      type: object
+      properties:
+        widgetKey:
+          type: string
+          description: "Clave pública. Identifica el widget; no autoriza nada por sí sola."
+        primaryColor:
+          type: string
+          pattern: "^#[0-9a-fA-F]{6}$"
+        textColor:
+          type: string
+          pattern: "^#[0-9a-fA-F]{6}$"
+        logoUrl:
+          type: [string, "null"]
+          format: uri
+        avatarUrl:
+          type: [string, "null"]
+          format: uri
+        position:
+          type: string
+          enum: [LEFT, RIGHT]
+        title:
+          type: string
+          maxLength: 60
+        greeting:
+          "$ref": "#/components/schemas/LocalizedText"
+        defaultLanguage:
+          "$ref": "#/components/schemas/Language"
+        suggestedQuestions:
+          type: array
+          items:
+            type: string
+            maxLength: 80
+          maxItems: 6
+        quickActions:
+          type: array
+          items:
+            type: string
+            enum: [BOOK, MENU, ORDER, HUMAN]
+        actionUrls:
+          type: object
+          additionalProperties:
+            type: string
+          description: "Destino https de cada acción rápida, por código."
+        showHours:
+          type: boolean
+        allowHandoff:
+          type: boolean
+        privacyUrl:
+          type: [string, "null"]
+          format: uri
+        allowedDomains:
+          type: array
+          items:
+            type: string
+            pattern: "^(\\*\\.)?([A-Za-z0-9-]+\\.)+[A-Za-z]{2,}$"
+          maxItems: 20
+        version:
+          type: integer
+          minimum: 1
+          description: "Versión leída. Si ya no es la actual: 409 VERSION_CONFLICT."
+      required:
+        - widgetKey
+        - primaryColor
+        - textColor
+        - logoUrl
+        - avatarUrl
+        - position
+        - title
+        - greeting
+        - defaultLanguage
+        - suggestedQuestions
+        - quickActions
+        - actionUrls
+        - showHours
+        - allowHandoff
+        - privacyUrl
+        - allowedDomains
+        - version
+    Integration:
+      type: object
+      properties:
+        module:
+          "$ref": "#/components/schemas/Module"
+        status:
+          type: string
+          enum: [ACTIVE, INACTIVE, ERROR, NOT_CONTRACTED]
+        contracted:
+          type: boolean
+        simulated:
+          type: boolean
+        lastError:
+          type: [object, "null"]
+          properties:
+            code:
+              type: string
+            at:
+              type: string
+              format: date-time
+          required: [code]
+        actions:
+          type: array
+          items:
+            type: object
+            properties:
+              code:
+                type: string
+                enum:
+                  - booking.availability.read
+                  - booking.reservation.create
+                  - booking.reservation.update
+                  - booking.reservation.cancel
+                  - menu.items.read
+                  - menu.allergens.read
+                  - pages.info.read
+                  - pos.orders.read
+                  - assist.handoff.request
+                  - crm.customer.identify
+                  - crm.interaction.log
+                  - loyalty.balance.read
+                  - marketing.automation.run
+                  - marketing.message.send
+                  - billing.invoices.read
+              kind:
+                type: string
+                enum: [READ, WRITE, SENSITIVE]
+              enabled:
+                type: boolean
+              requiresConfirmation:
+                type: boolean
+            required: [code, kind, enabled, requiresConfirmation]
+        executions30d:
+          type: integer
+          minimum: 0
+        version:
+          type: integer
+      required: [module, status, contracted, simulated, lastError, actions, executions30d, version]
+    IntegrationInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+          description: "Versión leída. Si ya no es la actual: 409 VERSION_CONFLICT."
+        active:
+          type: boolean
+        actions:
+          type: array
+          items:
+            type: object
+            properties:
+              code:
+                type: string
+                enum:
+                  - booking.availability.read
+                  - booking.reservation.create
+                  - booking.reservation.update
+                  - booking.reservation.cancel
+                  - menu.items.read
+                  - menu.allergens.read
+                  - pages.info.read
+                  - pos.orders.read
+                  - assist.handoff.request
+                  - crm.customer.identify
+                  - crm.interaction.log
+                  - loyalty.balance.read
+                  - marketing.automation.run
+                  - marketing.message.send
+                  - billing.invoices.read
+              enabled:
+                type: boolean
+              requiresConfirmation:
+                type: boolean
+                description: En SENSITIVE siempre queda en true.
+            required: [code, enabled, requiresConfirmation]
+      required: [version, active, actions]
+    Execution:
+      type: object
+      properties:
+        id:
+          type: string
+        module:
+          "$ref": "#/components/schemas/Module"
+        code:
+          type: string
+          enum:
+            - booking.availability.read
+            - booking.reservation.create
+            - booking.reservation.update
+            - booking.reservation.cancel
+            - menu.items.read
+            - menu.allergens.read
+            - pages.info.read
+            - pos.orders.read
+            - assist.handoff.request
+            - crm.customer.identify
+            - crm.interaction.log
+            - loyalty.balance.read
+            - marketing.automation.run
+            - marketing.message.send
+            - billing.invoices.read
+        status:
+          type: string
+          enum: [PENDING_APPROVAL, SUCCEEDED, FAILED, REJECTED, SIMULATED]
+        conversationId:
+          type: [string, "null"]
+        errorCode:
+          type: [string, "null"]
+        durationMs:
+          type: integer
+          minimum: 0
+        at:
+          type: string
+          format: date-time
+      required: [id, module, code, status, conversationId, errorCode, durationMs, at]
+    MessageTemplate:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        channel:
+          "$ref": "#/components/schemas/Channel"
+        category:
+          "$ref": "#/components/schemas/MessageCategory"
+        language:
+          "$ref": "#/components/schemas/Language"
+        body:
+          type: string
+        status:
+          type: string
+          enum: [DRAFT, IN_REVIEW, APPROVED, REJECTED, PAUSED]
+        rejectionReason:
+          type: [string, "null"]
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, channel, category, language, body, status, rejectionReason, version, createdAt]
+    MessageTemplateCreate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        channel:
+          "$ref": "#/components/schemas/Channel"
+        category:
+          "$ref": "#/components/schemas/MessageCategory"
+        language:
+          "$ref": "#/components/schemas/Language"
+        body:
+          type: string
+          minLength: 1
+          maxLength: 1024
+          description: "Variables admitidas: first_name, business_name, booking_date, booking_time, party_size, order_number, reward_name, coupon_code, expiry_date, link. Las comerciales incluyen cómo darse de baja."
+      required: [name, channel, category, language, body]
+    CampaignEstimateInput:
+      type: object
+      properties:
+        segmentId:
+          type: string
+        channel:
+          "$ref": "#/components/schemas/Channel"
+        category:
+          "$ref": "#/components/schemas/MessageCategory"
+        templateId:
+          type: string
+      required: [segmentId, channel, category, templateId]
+    CampaignEstimate:
+      type: object
+      properties:
+        segmentSize:
+          type: integer
+          minimum: 0
+        validRecipients:
+          type: integer
+          minimum: 0
+        exclusions:
+          type: array
+          items:
+            type: object
+            properties:
+              reason:
+                type: string
+                enum: [NO_CONSENT, NO_ADDRESS, OPTED_OUT, FREQUENCY_CAP]
+              count:
+                type: integer
+                minimum: 0
+            required: [reason, count]
+        estimatedCost:
+          oneOf:
+            - "$ref": "#/components/schemas/Money"
+            - type: "null"
+        costNote:
+          type: [string, "null"]
+      required: [segmentSize, validRecipients, exclusions, estimatedCost, costNote]
+    Campaign:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        marketingCampaignId:
+          type: [string, "null"]
+          description: "Campaña de Marketing a la que pertenece el envío."
+        segmentId:
+          type: string
+        segmentName:
+          type: string
+        channel:
+          "$ref": "#/components/schemas/Channel"
+        category:
+          "$ref": "#/components/schemas/MessageCategory"
+        templateId:
+          type: string
+        variables:
+          type: object
+          additionalProperties:
+            type: string
+        status:
+          type: string
+          enum: [DRAFT, SCHEDULED, SENDING, PAUSED, COMPLETED, CANCELLED, FAILED]
+        scheduledAt:
+          type: [string, "null"]
+          format: date-time
+        startedAt:
+          type: [string, "null"]
+          format: date-time
+        finishedAt:
+          type: [string, "null"]
+          format: date-time
+        estimatedCost:
+          oneOf:
+            - "$ref": "#/components/schemas/Money"
+            - type: "null"
+        totals:
+          type: object
+          properties:
+            recipients:
+              type: integer
+              minimum: 0
+            sent:
+              type: integer
+              minimum: 0
+            delivered:
+              type: integer
+              minimum: 0
+            read:
+              type: integer
+              minimum: 0
+            replied:
+              type: integer
+              minimum: 0
+            failed:
+              type: integer
+              minimum: 0
+            retryable:
+              type: integer
+              minimum: 0
+            optedOut:
+              type: integer
+              minimum: 0
+          required: [recipients, sent, delivered, read, replied, failed, retryable, optedOut]
+        createdAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+      required:
+        - id
+        - name
+        - marketingCampaignId
+        - segmentId
+        - segmentName
+        - channel
+        - category
+        - templateId
+        - variables
+        - status
+        - scheduledAt
+        - startedAt
+        - finishedAt
+        - estimatedCost
+        - totals
+        - createdAt
+        - version
+    CampaignCreate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        segmentId:
+          type: string
+        channel:
+          "$ref": "#/components/schemas/Channel"
+        templateId:
+          type: string
+        variables:
+          type: object
+          additionalProperties:
+            type: string
+        scheduledAt:
+          type: [string, "null"]
+          format: date-time
+          description: "null = al confirmar."
+      required: [name, segmentId, channel, templateId]
+    CampaignActionInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+          description: "Versión leída. Si ya no es la actual: 409 VERSION_CONFLICT."
+        action:
+          type: string
+          enum: [SCHEDULE, PAUSE, RESUME, CANCEL]
+      required: [version, action]
+    Delivery:
+      type: object
+      properties:
+        id:
+          type: string
+        contactName:
+          type: string
+        addressMasked:
+          type: string
+        status:
+          "$ref": "#/components/schemas/DeliveryStatus"
+        errorCode:
+          type: [string, "null"]
+          enum: [RECIPIENT_UNAVAILABLE, WINDOW_CLOSED, TEMPLATE_PAUSED, RATE_LIMITED, PROVIDER_ERROR, OPTED_OUT, null]
+        retryable:
+          type: boolean
+        attempts:
+          type: integer
+          minimum: 1
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, contactName, addressMasked, status, errorCode, retryable, attempts, updatedAt]
+    AutomationTrigger:
+      type: string
+      enum:
+        - BOOKING_CREATED
+        - BOOKING_REMINDER
+        - BOOKING_CANCELLED
+        - ORDER_READY
+        - BIRTHDAY
+        - INACTIVE_CUSTOMER
+        - REVIEW_REQUEST
+        - REWARD_AVAILABLE
+        - COUPON_EXPIRING
+    Automation:
+      type: object
+      properties:
+        trigger:
+          "$ref": "#/components/schemas/AutomationTrigger"
+        category:
+          "$ref": "#/components/schemas/MessageCategory"
+        enabled:
+          type: boolean
+        channel:
+          "$ref": "#/components/schemas/Channel"
+        templateId:
+          type: [string, "null"]
+        offsetMinutes:
+          type: integer
+          description: "Negativo = antes del suceso."
+        sent30d:
+          type: integer
+          minimum: 0
+        failed30d:
+          type: integer
+          minimum: 0
+        version:
+          type: integer
+      required: [trigger, category, enabled, channel, templateId, offsetMinutes, sent30d, failed30d, version]
+    AutomationInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+          description: "Versión leída. Si ya no es la actual: 409 VERSION_CONFLICT."
+        enabled:
+          type: boolean
+        channel:
+          "$ref": "#/components/schemas/Channel"
+        templateId:
+          type: [string, "null"]
+        offsetMinutes:
+          type: integer
+      required: [version, enabled, channel]
+    Metric:
+      type: object
+      properties:
+        value:
+          type: [number, "null"]
+        previous:
+          type: [number, "null"]
+          description: "Periodo anterior de igual duración."
+      required: [value, previous]
+    Dashboard:
+      type: object
+      properties:
+        kpis:
+          type: object
+          properties:
+            received:
+              "$ref": "#/components/schemas/Metric"
+            pending:
+              "$ref": "#/components/schemas/Metric"
+            resolved:
+              "$ref": "#/components/schemas/Metric"
+            aiHandledRate:
+              "$ref": "#/components/schemas/Metric"
+            firstResponseSeconds:
+              "$ref": "#/components/schemas/Metric"
+            bookings:
+              "$ref": "#/components/schemas/Metric"
+          required: [received, pending, resolved, aiHandledRate, firstResponseSeconds, bookings]
+        byChannel:
+          type: array
+          items:
+            type: object
+            properties:
+              channel:
+                "$ref": "#/components/schemas/Channel"
+              conversations:
+                type: integer
+                minimum: 0
+            required: [channel, conversations]
+        channels:
+          type: array
+          items:
+            type: object
+            properties:
+              code:
+                "$ref": "#/components/schemas/Channel"
+              status:
+                "$ref": "#/components/schemas/ChannelStatus"
+              simulated:
+                type: boolean
+            required: [code, status, simulated]
+        aiUsage:
+          type: object
+          properties:
+            used:
+              type: integer
+              minimum: 0
+            limit:
+              type: [integer, "null"]
+              minimum: 0
+          required: [used, limit]
+        pendingConversations:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Conversation"
+          maxItems: 5
+      required: [kpis, byChannel, channels, aiUsage, pendingConversations]
+    Stats:
+      type: object
+      properties:
+        series:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+                format: date
+              conversations:
+                type: integer
+                minimum: 0
+              messages:
+                type: integer
+                minimum: 0
+              aiResolved:
+                type: integer
+                minimum: 0
+              handoffs:
+                type: integer
+                minimum: 0
+            required: [date, conversations, messages, aiResolved, handoffs]
+        totals:
+          type: object
+          properties:
+            conversations:
+              type: integer
+              minimum: 0
+            messages:
+              type: integer
+              minimum: 0
+            aiResolvedRate:
+              type: [number, "null"]
+              minimum: 0
+              maximum: 1
+            handoffs:
+              type: integer
+              minimum: 0
+            unresolved:
+              type: integer
+              minimum: 0
+            bookings:
+              type: integer
+              minimum: 0
+            actions:
+              type: integer
+              minimum: 0
+            actionErrors:
+              type: integer
+              minimum: 0
+          required: [conversations, messages, aiResolvedRate, handoffs, unresolved, bookings, actions, actionErrors]
+        responseTimes:
+          type: object
+          properties:
+            firstResponseSeconds:
+              type: [integer, "null"]
+              minimum: 0
+            aiSeconds:
+              type: [integer, "null"]
+              minimum: 0
+            humanSeconds:
+              type: [integer, "null"]
+              minimum: 0
+            resolutionMinutes:
+              type: [integer, "null"]
+              minimum: 0
+          required: [firstResponseSeconds, aiSeconds, humanSeconds, resolutionMinutes]
+        actions:
+          type: array
+          items:
+            type: object
+            properties:
+              code:
+                type: string
+                enum:
+                  - booking.availability.read
+                  - booking.reservation.create
+                  - booking.reservation.update
+                  - booking.reservation.cancel
+                  - menu.items.read
+                  - menu.allergens.read
+                  - pages.info.read
+                  - pos.orders.read
+                  - assist.handoff.request
+                  - crm.customer.identify
+                  - crm.interaction.log
+                  - loyalty.balance.read
+                  - marketing.automation.run
+                  - marketing.message.send
+                  - billing.invoices.read
+              executions:
+                type: integer
+                minimum: 0
+              errors:
+                type: integer
+                minimum: 0
+            required: [code, executions, errors]
+        campaigns:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              sent:
+                type: integer
+                minimum: 0
+              delivered:
+                type: integer
+                minimum: 0
+              read:
+                type: integer
+                minimum: 0
+              replied:
+                type: integer
+                minimum: 0
+            required: [id, name, sent, delivered, read, replied]
+        aiUsage:
+          type: object
+          properties:
+            inputTokens:
+              type: integer
+              minimum: 0
+            outputTokens:
+              type: integer
+              minimum: 0
+            credits:
+              type: integer
+              minimum: 0
+            estimatedCost:
+              oneOf:
+                - "$ref": "#/components/schemas/Money"
+                - type: "null"
+          required: [inputTokens, outputTokens, credits, estimatedCost]
+        topics:
+          type: array
+          items:
+            type: object
+            properties:
+              topic:
+                "$ref": "#/components/schemas/Topic"
+              conversations:
+                type: integer
+                minimum: 0
+            required: [topic, conversations]
+        opportunities:
+          type: object
+          properties:
+            available:
+              type: boolean
+              description: "false = función futura; la interfaz lo dice."
+            items:
+              type: array
+              items:
+                type: object
+                properties:
+                  kind:
+                    type: string
+                    enum: [UNCOVERED_QUESTION, MISSING_PRODUCT, LOST_BOOKING, RECURRING_COMPLAINT]
+                  subject:
+                    type: string
+                  occurrences:
+                    type: integer
+                    minimum: 0
+                required: [kind, subject, occurrences]
+          required: [available, items]
+      required: [series, totals, responseTimes, actions, campaigns, aiUsage, topics, opportunities]
+    Usage:
+      type: object
+      properties:
+        periodStart:
+          type: string
+          format: date-time
+        periodEnd:
+          type: string
+          format: date-time
+        limits:
+          type: array
+          items:
+            type: object
+            properties:
+              featureCode:
+                "$ref": "#/components/schemas/FeatureCode"
+              used:
+                type: integer
+                minimum: 0
+              limit:
+                type: [integer, "null"]
+                minimum: 0
+            required: [featureCode, used, limit]
+        costs:
+          type: array
+          items:
+            type: object
+            properties:
+              origin:
+                type: string
+                enum: [CONNECT, AI, PROVIDER]
+                description: "CONNECT: suscripción. AI: consumo de IA. PROVIDER: tarifas de WhatsApp."
+              quantity:
+                type: [integer, "null"]
+                minimum: 0
+              unit:
+                type: [string, "null"]
+                enum: [CREDIT, TEMPLATE_MESSAGE, null]
+              cost:
+                oneOf:
+                  - "$ref": "#/components/schemas/Money"
+                  - type: "null"
+              estimated:
+                type: boolean
+            required: [origin, quantity, unit, cost, estimated]
+      required: [periodStart, periodEnd, limits, costs]
+    Settings:
+      type: object
+      properties:
+        businessHours:
+          "$ref": "#/components/schemas/WeekHours"
+        timezone:
+          type: string
+          examples: [Europe/Madrid]
+        autoAssign:
+          type: boolean
+        autoCloseHours:
+          type: integer
+          minimum: 0
+          maximum: 720
+          description: "Horas sin actividad para cerrar. 0 = nunca."
+        retentionMonths:
+          type: integer
+          minimum: 1
+          maximum: 60
+        attachmentRetentionMonths:
+          type: integer
+          minimum: 1
+          maximum: 60
+          description: No puede superar retentionMonths.
+        redactSensitiveData:
+          type: boolean
+        allowAiTraining:
+          type: boolean
+          description: "false por defecto: las conversaciones no entrenan modelos."
+        version:
+          type: integer
+      required:
+        - businessHours
+        - timezone
+        - autoAssign
+        - autoCloseHours
+        - retentionMonths
+        - attachmentRetentionMonths
+        - redactSensitiveData
+        - allowAiTraining
+        - version
+    SettingsInput:
+      type: object
+      properties:
+        businessHours:
+          "$ref": "#/components/schemas/WeekHours"
+        timezone:
+          type: string
+          examples: [Europe/Madrid]
+        autoAssign:
+          type: boolean
+        autoCloseHours:
+          type: integer
+          minimum: 0
+          maximum: 720
+          description: "Horas sin actividad para cerrar. 0 = nunca."
+        retentionMonths:
+          type: integer
+          minimum: 1
+          maximum: 60
+        attachmentRetentionMonths:
+          type: integer
+          minimum: 1
+          maximum: 60
+          description: No puede superar retentionMonths.
+        redactSensitiveData:
+          type: boolean
+        allowAiTraining:
+          type: boolean
+          description: "false por defecto: las conversaciones no entrenan modelos."
+        version:
+          type: integer
+          minimum: 1
+          description: "Versión leída. Si ya no es la actual: 409 VERSION_CONFLICT."
+      required:
+        - businessHours
+        - timezone
+        - autoAssign
+        - autoCloseHours
+        - retentionMonths
+        - attachmentRetentionMonths
+        - redactSensitiveData
+        - allowAiTraining
+        - version
+    AuditEntry:
+      type: object
+      properties:
+        id:
+          type: string
+        category:
+          type: string
+          enum: [CONVERSATION, CONTACT, ASSISTANT, KNOWLEDGE, CHANNEL, INTEGRATION, CAMPAIGN, PRIVACY, SETTINGS]
+        action:
+          type: string
+          examples: [contact.linked]
+        actor:
+          type: object
+          properties:
+            type:
+              type: string
+              enum: [USER, AI, SYSTEM]
+            name:
+              type: string
+          required: [type, name]
+        resourceId:
+          type: [string, "null"]
+        at:
+          type: string
+          format: date-time
+      required: [id, category, action, actor, resourceId, at]
+    EventTicket:
+      type: object
+      properties:
+        ticket:
+          type: string
+          description: De un solo uso. Va en la URL porque EventSource no admite cabeceras.
+        expiresInSeconds:
+          type: integer
+          minimum: 1
+      required: [ticket, expiresInSeconds]
+    PublicWidget:
+      type: object
+      properties:
+        widgetKey:
+          type: string
+          description: "Clave pública. Identifica el widget; no autoriza nada por sí sola."
+        primaryColor:
+          type: string
+          pattern: "^#[0-9a-fA-F]{6}$"
+        textColor:
+          type: string
+          pattern: "^#[0-9a-fA-F]{6}$"
+        logoUrl:
+          type: [string, "null"]
+          format: uri
+        avatarUrl:
+          type: [string, "null"]
+          format: uri
+        position:
+          type: string
+          enum: [LEFT, RIGHT]
+        title:
+          type: string
+          maxLength: 60
+        greeting:
+          "$ref": "#/components/schemas/LocalizedText"
+        defaultLanguage:
+          "$ref": "#/components/schemas/Language"
+        suggestedQuestions:
+          type: array
+          items:
+            type: string
+            maxLength: 80
+          maxItems: 6
+        quickActions:
+          type: array
+          items:
+            type: string
+            enum: [BOOK, MENU, ORDER, HUMAN]
+        actionUrls:
+          type: object
+          additionalProperties:
+            type: string
+          description: "Destino https de cada acción rápida, por código."
+        showHours:
+          type: boolean
+        allowHandoff:
+          type: boolean
+        privacyUrl:
+          type: [string, "null"]
+          format: uri
+        assistantName:
+          type: string
+        discloseAi:
+          type: boolean
+        aiActive:
+          type: boolean
+        availability:
+          type: object
+          properties:
+            teamOnline:
+              type: boolean
+            today:
+              type: array
+              items:
+                "$ref": "#/components/schemas/TimeRange"
+          required: [teamOnline, today]
+      required:
+        - widgetKey
+        - primaryColor
+        - textColor
+        - logoUrl
+        - avatarUrl
+        - position
+        - title
+        - greeting
+        - defaultLanguage
+        - suggestedQuestions
+        - quickActions
+        - actionUrls
+        - showHours
+        - allowHandoff
+        - privacyUrl
+        - assistantName
+        - discloseAi
+        - aiActive
+        - availability
+    PublicConversation:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [OPEN, CLOSED]
+        humanRequested:
+          type: boolean
+        agentName:
+          type: [string, "null"]
+          description: Solo el nombre de pila.
+      required: [status, humanRequested, agentName]
+    PublicConversationStart:
+      type: object
+      properties:
+        language:
+          "$ref": "#/components/schemas/Language"
+        privacyAccepted:
+          const: true
+        pageUrl:
+          type: string
+          format: uri
+          description: "Origen y ruta, sin parámetros."
+      required: [language, privacyAccepted]
+    PublicConversationStarted:
+      type: object
+      properties:
+        visitorToken:
+          type: string
+          description: "Opaco y de baja confianza: solo abre esta conversación."
+        conversation:
+          "$ref": "#/components/schemas/PublicConversation"
+      required: [visitorToken, conversation]
+    PublicMessage:
+      type: object
+      properties:
+        id:
+          type: string
+        from:
+          type: string
+          enum: [VISITOR, ASSISTANT, AGENT]
+        authorName:
+          type: [string, "null"]
+        text:
+          type: [string, "null"]
+        attachments:
+          type: array
+          items:
+            "$ref": "#/components/schemas/AttachmentRef"
+        clientMessageId:
+          type: [string, "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, from, authorName, text, attachments, clientMessageId, createdAt]
+    PublicMessageCreate:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        clientMessageId:
+          type: string
+          maxLength: 80
+      required: [text, clientMessageId]
+    VerificationRequest:
+      type: object
+      properties:
+        value:
+          anyOf:
+            - type: string
+              format: email
+            - type: string
+              pattern: "^\\+?[\\d\\s]{9,18}$"
+          description: "Email o teléfono."
+      required: [value]
+    VerificationSent:
+      type: object
+      properties:
+        expiresInSeconds:
+          type: integer
+      required: [expiresInSeconds]
+    VerificationConfirm:
+      type: object
+      properties:
+        code:
+          type: string
+          pattern: "^\\d{6}$"
+      required: [code]
+    VerificationResult:
+      type: object
+      properties:
+        verified:
+          type: boolean
+          description: Nunca revela si existe un cliente con ese dato.
+      required: [verified]
+    ConversationEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          description: "Identificador único del suceso. Sirve para descartar repetidos."
+        type:
+          const: connect.conversation.updated
+        version:
+          const: 1
+        occurredAt:
+          type: string
+          format: date-time
+        organizationId:
+          type: string
+        data:
+          type: object
+          properties:
+            conversation:
+              "$ref": "#/components/schemas/Conversation"
+          required: [conversation]
+      required: [id, type, version, occurredAt, organizationId, data]
+    ConversationCreatedEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          description: "Identificador único del suceso. Sirve para descartar repetidos."
+        type:
+          const: connect.conversation.created
+        version:
+          const: 1
+        occurredAt:
+          type: string
+          format: date-time
+        organizationId:
+          type: string
+        data:
+          type: object
+          properties:
+            conversation:
+              "$ref": "#/components/schemas/Conversation"
+          required: [conversation]
+      required: [id, type, version, occurredAt, organizationId, data]
+    ConversationAssignedEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          description: "Identificador único del suceso. Sirve para descartar repetidos."
+        type:
+          const: connect.conversation.assigned
+        version:
+          const: 1
+        occurredAt:
+          type: string
+          format: date-time
+        organizationId:
+          type: string
+        data:
+          type: object
+          properties:
+            conversation:
+              "$ref": "#/components/schemas/Conversation"
+            previousAssigneeId:
+              type: [string, "null"]
+          required: [conversation, previousAssigneeId]
+      required: [id, type, version, occurredAt, organizationId, data]
+    HandoffRequestedEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          description: "Identificador único del suceso. Sirve para descartar repetidos."
+        type:
+          const: connect.conversation.handoff_requested
+        version:
+          const: 1
+        occurredAt:
+          type: string
+          format: date-time
+        organizationId:
+          type: string
+        data:
+          type: object
+          properties:
+            conversation:
+              "$ref": "#/components/schemas/Conversation"
+            reason:
+              "$ref": "#/components/schemas/HandoffReason"
+          required: [conversation, reason]
+      required: [id, type, version, occurredAt, organizationId, data]
+    MessageCreatedEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          description: "Identificador único del suceso. Sirve para descartar repetidos."
+        type:
+          const: connect.message.created
+        version:
+          const: 1
+        occurredAt:
+          type: string
+          format: date-time
+        organizationId:
+          type: string
+        data:
+          type: object
+          properties:
+            message:
+              "$ref": "#/components/schemas/Message"
+          required: [message]
+      required: [id, type, version, occurredAt, organizationId, data]
+    MessageStatusEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          description: "Identificador único del suceso. Sirve para descartar repetidos."
+        type:
+          const: connect.message.status_changed
+        version:
+          const: 1
+        occurredAt:
+          type: string
+          format: date-time
+        organizationId:
+          type: string
+        data:
+          type: object
+          properties:
+            conversationId:
+              type: string
+            messageId:
+              type: string
+            deliveryStatus:
+              "$ref": "#/components/schemas/DeliveryStatus"
+            attempt:
+              type: integer
+            error:
+              type: [object, "null"]
+              properties:
+                code:
+                  type: string
+                  enum: [RECIPIENT_UNAVAILABLE, WINDOW_CLOSED, TEMPLATE_PAUSED, RATE_LIMITED, PROVIDER_ERROR, OPTED_OUT]
+              required: [code]
+          required: [conversationId, messageId, deliveryStatus, attempt, error]
+      required: [id, type, version, occurredAt, organizationId, data]
+    ActionExecutedEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          description: "Identificador único del suceso. Sirve para descartar repetidos."
+        type:
+          const: connect.assistant.action_executed
+        version:
+          const: 1
+        occurredAt:
+          type: string
+          format: date-time
+        organizationId:
+          type: string
+        data:
+          type: object
+          properties:
+            conversationId:
+              type: string
+            messageId:
+              type: string
+            action:
+              "$ref": "#/components/schemas/Action"
+          required: [conversationId, messageId, action]
+      required: [id, type, version, occurredAt, organizationId, data]
+    ChannelStatusEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          description: "Identificador único del suceso. Sirve para descartar repetidos."
+        type:
+          const: connect.channel.status_changed
+        version:
+          const: 1
+        occurredAt:
+          type: string
+          format: date-time
+        organizationId:
+          type: string
+        data:
+          type: object
+          properties:
+            code:
+              "$ref": "#/components/schemas/Channel"
+            status:
+              "$ref": "#/components/schemas/ChannelStatus"
+            lastError:
+              type: [object, "null"]
+              properties:
+                code:
+                  type: string
+                  enum: [PROVIDER_UNAVAILABLE, CREDENTIALS_EXPIRED, NUMBER_RESTRICTED]
+                at:
+                  type: string
+                  format: date-time
+                nextRetryAt:
+                  type: [string, "null"]
+                  format: date-time
+              required: [code]
+          required: [code, status, lastError]
+      required: [id, type, version, occurredAt, organizationId, data]
+    PublicMessageEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          description: "Identificador único del suceso. Sirve para descartar repetidos."
+        type:
+          const: connect.public.message_created
+        version:
+          const: 1
+        occurredAt:
+          type: string
+          format: date-time
+        data:
+          type: object
+          properties:
+            message:
+              "$ref": "#/components/schemas/PublicMessage"
+          required: [message]
+      required: [id, type, version, occurredAt, data]
+    PublicConversationEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          description: "Identificador único del suceso. Sirve para descartar repetidos."
+        type:
+          const: connect.public.conversation_updated
+        version:
+          const: 1
+        occurredAt:
+          type: string
+          format: date-time
+        data:
+          "$ref": "#/components/schemas/PublicConversation"
+      required: [id, type, version, occurredAt, data]

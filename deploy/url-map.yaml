@@ -1,0 +1,39 @@
+# Fragmento del URL map del balanceador de skrat.me para connect.skrat.me.
+# Se fusiona en el mapa que ya sirve los demás módulos; no lo sustituye.
+# BACKEND = backend bucket de skratme-connect-prod.
+hostRules:
+  - hosts: [connect.skrat.me]
+    pathMatcher: connect
+pathMatchers:
+  - name: connect
+    defaultService: BACKEND
+    routeRules:
+      # Guion del widget: lo cargan las webs de los negocios desde otro origen.
+      # Caché corta para que una corrección llegue a todas sin tocar su web.
+      - priority: 10
+        matchRules:
+          - fullPathMatch: /widget.js
+        service: BACKEND
+        headerAction:
+          responseHeadersToAdd:
+            - { headerName: Cache-Control, headerValue: "public, max-age=300", replace: true }
+            - { headerName: Cross-Origin-Resource-Policy, headerValue: cross-origin, replace: true }
+            - { headerName: X-Content-Type-Options, headerValue: nosniff, replace: true }
+      # Vista previa del widget: solo se incrusta desde el propio panel.
+      - priority: 20
+        matchRules:
+          - fullPathMatch: /app/widget-preview
+        service: BACKEND
+        headerAction:
+          responseHeadersToAdd:
+            - { headerName: Content-Security-Policy, headerValue: "frame-ancestors 'self'", replace: true }
+      # Panel: no se puede incrustar en ningún sitio ni filtra la dirección.
+      - priority: 30
+        matchRules:
+          - prefixMatch: /app/
+        service: BACKEND
+        headerAction:
+          responseHeadersToAdd:
+            - { headerName: Content-Security-Policy, headerValue: "frame-ancestors 'none'", replace: true }
+            - { headerName: Referrer-Policy, headerValue: no-referrer, replace: true }
+            - { headerName: X-Robots-Tag, headerValue: noindex, replace: true }

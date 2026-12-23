@@ -1,0 +1,108 @@
+# Publica el front de Connect en gs://skratme-connect-prod (connect.skrat.me).
+# push a main y workflow_dispatch desde main. La identidad de Workload Identity
+# Federation solo está autorizada en la rama main de este repositorio.
+# No invalida la CDN: la cuenta de servicio no tiene ese permiso. El HTML sale
+# con Cache-Control: public, no-cache para que las páginas se revaliden igual.
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: gcs-skratme-connect-prod
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Publicar en GCS
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # auth@v2 escribe gha-creds-*.json en $GITHUB_WORKSPACE. El checkout va
+      # a site/ para que ese archivo quede fuera de la carpeta del sitio.
+      # Después se mueve a RUNNER_TEMP. scripts/deploy_gcs.py solo sube un
+      # directorio temporal con los archivos públicos.
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          path: site
+
+      - name: Instalar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar dependencias de build (terser, clean-css)
+        working-directory: site
+        run: npm ci
+
+      - name: Comprobar el sitio
+        working-directory: site
+        run: node scripts/check-public.mjs
+
+      - name: Tests unitarios
+        working-directory: site
+        run: npm test
+
+      - name: Comprobar que las credenciales no pueden subirse
+        working-directory: site
+        run: python3 scripts/test_deploy_exclude.py
+
+      - name: Minificar en dist/
+        working-directory: site
+        run: npm run build
+
+      - name: Autenticar con Workload Identity Federation
+        uses: google-github-actions/auth@v2
+        with:
+          create_credentials_file: true
+          workload_identity_provider: projects/179001145886/locations/global/workloadIdentityPools/github/providers/github-skratme
+          service_account: skrat-connect-deployer@project-4c63ead7-b166-4513-911.iam.gserviceaccount.com
+
+      - name: Sacar las credenciales del workspace
+        run: |
+          set -euo pipefail
+          src="${GOOGLE_GHA_CREDS_PATH:-}"
+          if [[ -z "$src" || ! -f "$src" ]]; then
+            echo "No se creó el archivo de credenciales." >&2
+            exit 1
+          fi
+          dest="${RUNNER_TEMP}/gha-creds.json"
+          mv "$src" "$dest"
+          mapfile -d '' leftovers < <(find "$GITHUB_WORKSPACE" \( -name 'gha-creds-*.json' -o -name 'gha-creds.json' \) -print0)
+          if ((${#leftovers[@]})); then
+            echo "Había credenciales dentro del workspace; se eliminan y se aborta." >&2
+            rm -f "${leftovers[@]}"
+            exit 1
+          fi
+          case "$dest" in
+            "$GITHUB_WORKSPACE"|"$GITHUB_WORKSPACE"/*)
+              echo "Las credenciales siguen dentro del workspace." >&2
+              exit 1
+              ;;
+          esac
+          if [[ "$dest" != "$RUNNER_TEMP"/* ]]; then
+            echo "Las credenciales no están en RUNNER_TEMP." >&2
+            exit 1
+          fi
+          {
+            echo "GOOGLE_APPLICATION_CREDENTIALS=$dest"
+            echo "CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE=$dest"
+            echo "GOOGLE_GHA_CREDS_PATH=$dest"
+          } >> "$GITHUB_ENV"
+
+      - name: Instalar gcloud
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Sincronizar gs://skratme-connect-prod
+        working-directory: site
+        env:
+          CLOUDSDK_CORE_DISABLE_PROMPTS: "1"
+          BUCKET: skratme-connect-prod
+        run: python3 scripts/deploy_gcs.py --source dist
