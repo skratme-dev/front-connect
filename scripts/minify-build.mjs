@@ -1,6 +1,6 @@
 /**
  * Copia el sitio a dist/ con el CSS y el JS minificados (terser y clean-css).
- * Lo ejecuta el workflow antes de `scripts/deploy_gcs.py --source dist`.
+ * Lo ejecuta el workflow antes de `scripts/deploy_gcs.py` con `SOURCE=dist`.
  * Las exclusiones se leen de deploy_gcs.py para no tener dos listas: ni las
  * simulaciones (js/mocks) ni las herramientas llegan a producción.
  */
