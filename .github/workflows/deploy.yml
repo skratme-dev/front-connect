@@ -52,7 +52,7 @@ jobs:
 
       - name: Comprobar que las credenciales no pueden subirse
         working-directory: site
-        run: python3 scripts/test_deploy_exclude.py
+        run: python3 -m unittest scripts/test_deploy_exclude.py
 
       - name: Minificar en dist/
         working-directory: site
@@ -105,4 +105,5 @@ jobs:
         env:
           CLOUDSDK_CORE_DISABLE_PROMPTS: "1"
           BUCKET: skratme-connect-prod
-        run: python3 scripts/deploy_gcs.py --source dist
+          SOURCE: dist
+        run: python3 scripts/deploy_gcs.py

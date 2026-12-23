@@ -68,8 +68,16 @@ Se copia desde **Canales → Widget**:
 
 ## Despliegue
 
-`.github/workflows/deploy.yml` publica al hacer push a `main`: comprueba, prueba, minifica y sube `dist/` a `gs://skratme-connect-prod`. No sube el simulador, la web de ejemplo, los tests, la documentación ni el contrato.
+`.github/workflows/deploy.yml` publica al hacer push a `main` y con `workflow_dispatch`: comprueba el sitio, corre los tests, minifica y sube `dist/` a `gs://skratme-connect-prod` con `scripts/deploy_gcs.py`. Autentica con Workload Identity Federation (`google-github-actions/auth@v2`) y la cuenta `skrat-connect-deployer@project-4c63ead7-b166-4513-911.iam.gserviceaccount.com`. No sube el simulador, la web de ejemplo, los tests, la documentación ni el contrato. No invalida la CDN: esa cuenta no tiene ese permiso.
 
-Antes del primer despliegue hay que crear el repositorio, el bucket y la cuenta de servicio `skrat-connect-deployer` con Workload Identity Federation, y fusionar `deploy/url-map.yaml` en el balanceador. **Nada de eso existe todavía.** También hay que añadir `connect` a los módulos que admite el inicio de sesión de `account.skrat.me`.
+Las exclusiones se comprueban con:
+
+```powershell
+python3 -m unittest scripts/test_deploy_exclude.py
+```
+
+El HTML sale con `Cache-Control: public, no-cache`. CSS, JS y JSON, `max-age=300`. Imágenes, fuentes y favicon, `max-age=86400`. Si no hay archivos públicos, el script termina sin tocar el bucket.
+
+El bucket `skratme-connect-prod` y el dominio `https://connect.skrat.me` ya existen. Falta fusionar `deploy/url-map.yaml` en el balanceador `skratme-web-lb` (cabeceras de `/widget.js`, `/app/widget-preview` y `/app/`) y que el certificado HTTPS incluya `connect.skrat.me`. El proveedor de Workload Identity tiene que aceptar el repositorio `skratme-dev/front-connect` en la rama `main`. También hay que añadir `connect` a los módulos que admite el inicio de sesión de `account.skrat.me`.
 
 Al cambiar el front, sube `SKRAT_FRONTEND_VERSION` en `js/config.js`.
